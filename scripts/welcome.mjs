@@ -15,10 +15,18 @@ try {
   await page.goto(process.env.TEST_URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
   await expect(page.locator('main.welcome h1')).toContainText('Learn chess');
   await expect(page.locator('.lesson')).toHaveCount(0);
-  for (const width of [1440, 1280, 1200, 1100, 950, 740, 691, 390, 320]) {
+  for (const width of [1440, 1280, 1200, 1100, 950, 740, 691, 412, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const cards = page.locator('.paths button');
     await expect(cards).toHaveCount(5);
+    const start = page.getByRole('button', { name: 'Start lessons', exact: true });
+    expect(
+      await start.evaluate((button) => {
+        const range = document.createRange();
+        range.selectNodeContents(button.firstChild);
+        return range.getClientRects().length;
+      })
+    ).toBe(1);
     expect(
       await cards.locator('strong').evaluateAll((titles) => titles.every((t) => t.offsetHeight < 30))
     ).toBe(true);
@@ -26,7 +34,7 @@ try {
   }
   expect(engines).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
-  await click('Start a guided lesson');
+  await click('Start lessons');
   await expect(page.locator('.opening')).toContainText('Italian Game');
   const square = (s) => page.locator('main.lesson [data-square="' + s + '"]');
   await square('e2').click();

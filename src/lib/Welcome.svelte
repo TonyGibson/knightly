@@ -76,7 +76,7 @@
       </p>
       <div class="choices">
         <button class="primary" onclick={learn}>
-          {hasBoard ? 'Back to trainer' : 'Start a guided lesson'}<ArrowRight size={20} />
+          {hasBoard ? 'Back to trainer' : 'Start lessons'}<ArrowRight size={20} />
         </button>
         <button class="secondary" onclick={browse}><LibraryBig size={20} />Browse openings</button>
       </div>
