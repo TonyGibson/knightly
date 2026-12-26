@@ -6,6 +6,7 @@ page.on('console', (e) => {
   if (e.type() === 'error') console.log(e.text().slice(0, 250));
 });
 await page.goto('http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: 'Trainer', exact: true }).click();
 for (const [width, height] of [
   [1440, 900],
   [1280, 720],

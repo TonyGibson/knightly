@@ -12,6 +12,7 @@ try {
     localStorage.setItem('knightly-settings', JSON.stringify({ reflection: false }))
   );
   await p.goto(process.env.TEST_URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: 'Trainer', exact: true }).click();
   const go = (name, scope = p) => scope.getByRole('button', { name, exact: true }).first().click();
   const practice = p.locator('main.practice-view');
   const rail = p.locator('.rail'),
@@ -33,6 +34,7 @@ try {
   await expect(dialog).toContainText('1. e4 d5');
   await go('Close');
   await p.reload({ waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: 'Trainer', exact: true }).click();
   await go('Explore');
   const option = rail.locator('.branch').filter({ hasText: 'Bf5' }).first();
   await option.hover();

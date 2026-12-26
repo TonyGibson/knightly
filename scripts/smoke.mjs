@@ -27,6 +27,7 @@ try {
       localStorage.setItem('knightly-settings', JSON.stringify({ reflection: false }));
   });
   await p.goto(process.env.TEST_URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: 'Trainer', exact: true }).click();
   await click('Show move');
   await expect(p.locator('.overlay path')).toHaveCount(1);
   await move('c8', 'f5');

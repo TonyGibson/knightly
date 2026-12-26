@@ -212,6 +212,19 @@ nav button,
 .brand img {
   width: 35px;
 }
+.brand-home {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  letter-spacing: inherit;
+  border-radius: 8px;
+}
+.brand-home:hover {
+  color: var(--primary);
+}
+:root:has(.welcome) {
+  --layout: min(calc(100% - clamp(20px, 5vw, 80px)), 1312px);
+}
 nav {
   gap: clamp(5px, 1vw, 15px);
 }

@@ -9,6 +9,7 @@ try {
   });
   p.setDefaultTimeout(5000);
   await p.goto(process.env.TEST_URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: 'Trainer', exact: true }).click();
   const go = (name, scope = p) => scope.getByRole('button', { name, exact: true }).first().click();
   const shot = (n) => p.screenshot({ path: '/tmp/guide-' + n + '.png', fullPage: true });
   const main = p.locator('main'),

@@ -35,7 +35,7 @@ The Trainer’s practice list lets you search openings, switch lines, review mis
 
 ## A first session
 
-1. The first board starts after 1. e4 c6 2. d4 d5 3. e5, with Black at the bottom. Play the bishop from c8 to f5. Restart with the circular arrow to learn from move one.
+1. **Start a guided lesson** on the welcome screen begins the Italian Game as White. Try e4 to free your bishop and queen. Click the Knightly logo to return home and **Back to trainer** to keep playing. For the Caro-Kann exercise, choose **Trainer** on a fresh visit. It starts after 1. e4 c6 2. d4 d5 3. e5, with Black at the bottom. Play the bishop from c8 to f5. Restart with the circular arrow to learn from move one.
 2. From the initial lesson, select **What if White plays exd5?**. Recapturing with the c6 pawn restores a pawn on d5 and opens c6 for the knight.
 3. **Drill** shows the variation from move one as White. As Black, names appear as the moves identify a variation. For example, in the Caro-Kann, 3.exd5 reveals the Exchange and 3...cxd5 4.c4 updates it to the Panov Attack. From **Openings**, choose a family and your side, then use **Mix lines**. Guided openings offer a choice of guided lines or the full set. A family with just one playable line uses fixed practice. Choose a specific variation while drilling to practice it on its own. **Next line** starts the next round. **Progress** shows missed lines, completed lines and the last 20 bot games.
 4. **Play** lets you rehearse a chosen line, continue from the board or play freely. The bot follows the chosen book line until you deviate or reach the end. The level changes how it chooses a reply. Beginner mixes random legal moves with several shallow engine candidates. None of the levels has a calibrated Elo.
@@ -81,6 +81,7 @@ The worker runs locally. In all four modes, the trainer compares depth-11 evalua
 
 ## Checks
 
+- `node scripts/welcome.mjs` checks the entry screen, first lesson, game setup, mobile layout and return to the board with the dev server running.
 - `npm run check` runs Svelte and TypeScript checks.
 - `npm test` replays all guided and database sequences with chess.js.
 - `npm run build` and `npm run preview` build and serve a local production preview.

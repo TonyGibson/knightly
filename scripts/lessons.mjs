@@ -22,6 +22,7 @@ try {
       localStorage.setItem('knightly-settings', JSON.stringify({ reflection: false }));
   });
   await page.goto(process.env.TEST_URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Trainer', exact: true }).click();
   await click('What if White plays exd5?');
   await expect(coach).toContainText('Recapture');
   await click('Toggle attacks');

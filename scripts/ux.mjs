@@ -15,6 +15,7 @@ try {
   const tip = p.getByRole('tooltip');
   const shot = async (name) => p.screenshot({ path: '/tmp/knux' + name + '.png', fullPage: true });
   await p.goto(url, { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: 'Trainer', exact: true }).click();
   await shot('initial');
   await button('Restart').hover();
   await expect(tip).toContainText('Restart this line');
@@ -112,6 +113,7 @@ try {
     viewport: { width: 390, height: 844 }
   });
   await mobile.goto(url, { waitUntil: 'networkidle' });
+  await mobile.getByRole('button', { name: 'Trainer', exact: true }).click();
   const flip = mobile.getByRole('button', { name: 'Flip board' });
   const { x, y } = await flip.boundingBox();
   const session = await mobile.context().newCDPSession(mobile);

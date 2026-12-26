@@ -52,6 +52,7 @@
   import { identifyLine } from '../lib/lineInsight';
   import { moveLabel, describeMove } from '../lib/notation';
   import Board from '../lib/Board.svelte';
+  import Welcome from '../lib/Welcome.svelte';
   import PositionGuide from '../lib/PositionGuide.svelte';
   import MoveReplay from '../lib/MoveReplay.svelte';
   import { buildReplay, replyColor, replayFrame, type Replay } from '../lib/replay';
@@ -153,8 +154,12 @@
     games: []
   });
   let practiceDay = $state('');
-  type Screen = 'Trainer' | 'Practice' | 'Openings' | 'Progress';
-  let screen = $state<Screen>('Trainer');
+  type Screen = 'Home' | 'Trainer' | 'Practice' | 'Openings' | 'Progress';
+  let screen = $state<Screen>('Home');
+  let hasBoard = $state(false);
+  const firstLesson = lessons.find(
+    (l) => l.family === 'Italian Game' && l.title === 'Giuoco Pianissimo'
+  )!;
   let practicing = $derived(screen === 'Practice');
   let library = $state.raw<{
     family: string;
@@ -167,6 +172,7 @@
     panel = undefined;
     if (next === screen) return;
     if (screen === 'Openings') libraryScroll = window.scrollY;
+    if (next === 'Trainer') hasBoard = true;
     screen = next;
     branchPreview = undefined;
     focus = false;
@@ -503,7 +509,7 @@
   });
   $effect(() => {
     if (panel) {
-      if (panel === 'New game') newSide = side;
+      if (panel === 'New game') newSide = screen === 'Home' ? 'w' : side;
       dialog?.showModal();
     } else dialog?.close();
   });
@@ -521,6 +527,7 @@
   // Use the review cache when the displayed position was just analyzed.
   // Never publish a result after a move, takeback, or change of mode.
   $effect(() => {
+    if (screen !== 'Trainer') return;
     const current = game;
     if (over) {
       estimate = undefined;
@@ -1036,7 +1043,7 @@
 </script>
 
 <svelte:head>
-  <title>Knightly · {screen === 'Trainer' ? 'Chess Trainer' : screen}</title><meta
+  <title>Knightly · {screen === 'Trainer' || screen === 'Home' ? 'Chess Trainer' : screen}</title><meta
     name="description"
     content="Learn chess openings, practice with a bot and explore your moves with Stockfish."
   />
@@ -1055,7 +1062,10 @@
         >
           <PanelLeftOpen />
         </button>
-      {/if}<img src="/knight.svg" alt="" />Knightly
+      {/if}
+      <button class="brand-home" aria-label="Knightly home" onclick={() => navigate('Home')}>
+        <img src="/knight.svg" alt="" />Knightly
+      </button>
     </div>
     <nav aria-label="Main navigation">
       <button
@@ -1311,6 +1321,16 @@
   {/key}
 {/snippet}
 
+{#if screen === 'Home'}
+  <Welcome
+    {hasBoard}
+    learn={() => (hasBoard ? navigate('Trainer') : choose(firstLesson, 'w', false))}
+    browse={() => openLibrary()}
+    practice={() => openPractice('mix')}
+    play={() => (panel = 'New game')}
+    progress={() => navigate('Progress')}
+  />
+{/if}
 {#if practiceDay}
   <Practice
     {request}
@@ -2371,28 +2391,34 @@
           </button>
         {/each}
       </div>
-      <h4>Starting position</h4>
-      <div class="grid gap-3">
-        <button class="primary" onclick={() => start(line, 'Play', newSide)}>
-          Practice {line.family}
-          <ArrowRight />
+      {#if screen === 'Home'}
+        <button class="primary mt-5 w-full" onclick={() => start(line, 'Play', newSide, [], true)}>
+          Start game <ArrowRight />
         </button>
-        <button
-          class="secondary"
-          disabled={!ply || over}
-          onclick={() => start(line, 'Play', newSide, moves.slice(0, ply), true)}
-        >
-          Play from this position
-        </button>
-        <button class="secondary" onclick={() => start(line, 'Play', newSide, [], true)}>
-          Free game from move one
-        </button>
-      </div>
-      <p class="muted mt-4">
-        In opening practice the bot follows {blind
-          ? (recognized?.title ?? 'the current line')
-          : line.title} until you leave the line. Then it plays freely.
-      </p>
+      {:else}
+        <h4>Starting position</h4>
+        <div class="grid gap-3">
+          <button class="primary" onclick={() => start(line, 'Play', newSide)}>
+            Practice {line.family}
+            <ArrowRight />
+          </button>
+          <button
+            class="secondary"
+            disabled={!ply || over}
+            onclick={() => start(line, 'Play', newSide, moves.slice(0, ply), true)}
+          >
+            Play from this position
+          </button>
+          <button class="secondary" onclick={() => start(line, 'Play', newSide, [], true)}>
+            Free game from move one
+          </button>
+        </div>
+        <p class="muted mt-4">
+          In opening practice the bot follows {blind
+            ? (recognized?.title ?? 'the current line')
+            : line.title} until you leave the line. Then it plays freely.
+        </p>
+      {/if}
     {/if}
   </div>
 </dialog>

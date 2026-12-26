@@ -17,6 +17,7 @@ try {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   };
   await page.goto(process.env.TEST_URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Trainer', exact: true }).click();
   const board = page.locator('[data-square=e5]');
   const theme = page.getByRole('button', { name: 'Dark mode', exact: true });
   await go('Hint');

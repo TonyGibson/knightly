@@ -17,6 +17,7 @@ try {
   const quiz = p.locator('dialog.reflection');
   const shot = (name) => p.screenshot({ path: '/tmp/reflect-' + name + '.png' });
   await p.goto(process.env.TEST_URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: 'Trainer', exact: true }).click();
   await go('What if White plays exd5?');
   await move('d8', 'd5');
   await expect(quiz).toBeVisible();
@@ -65,6 +66,7 @@ try {
   await p.getByLabel('Ask me about inaccurate moves').uncheck();
   await go('Close');
   await p.reload({ waitUntil: 'networkidle' });
+  await p.getByRole('button', { name: 'Trainer', exact: true }).click();
   await go('What if White plays exd5?');
   await move('d8', 'd5');
   await expect(p.locator('.coach')).toContainText('This line uses cxd5');

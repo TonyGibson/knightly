@@ -26,6 +26,7 @@ try {
     )
   );
   await page.goto(process.env.TEST_URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Trainer', exact: true }).click();
   await expect(sq('g1')).toHaveCSS('background-color', 'rgb(129, 166, 124)');
   await expect(score).toContainText(/ahead|Even/);
   const ev = await score.innerText();
