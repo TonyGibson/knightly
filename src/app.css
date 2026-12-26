@@ -874,7 +874,7 @@ dialog p a {
 }
 @media (max-width: 960px) {
   :root {
-    --layout: min(calc(100% - 32px), 620px);
+    --layout: calc(100% - 32px);
     --player: 48px;
     --space: 12px;
     --edge: 12px;
@@ -1897,7 +1897,7 @@ main.page-view:not(.focus) {
     background: var(--surface);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
-    overflow: hidden;
+    overflow: clip;
   }
   .lesson:not(.focus) .trainer {
     display: contents;
@@ -1919,7 +1919,7 @@ main.page-view:not(.focus) {
     padding: 0 5px;
   }
   .lesson:not(.focus) .modes button {
-    height: 37px;
+    height: 41px;
   }
   .lesson:not(.focus) .playfield {
     border: 0;
@@ -1927,11 +1927,8 @@ main.page-view:not(.focus) {
     box-shadow: none;
     --player: 42px;
     width: 100%;
-    max-width: calc(clamp(410px, 100dvh - 365px, 600px) + var(--frame) - 2px);
+    max-width: max(280px, 100dvh - 337px);
     margin: 0 auto;
-  }
-  .lesson .body {
-    padding-top: 6px;
   }
   .lesson .coach {
     max-height: none;
@@ -1939,38 +1936,13 @@ main.page-view:not(.focus) {
   .lesson .history-label {
     margin: 16px 4px 4px;
   }
-  .lesson .actions button {
-    min-height: 40px;
-  }
+
   .lesson .player img {
     width: 30px;
     height: 30px;
   }
 }
 @media (min-width: 525px) and (max-width: 960px) {
-  .lesson:not(.focus) .body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 138px;
-    gap: 0 10px;
-  }
-  .lesson .body > :not(.coach, .actions) {
-    grid-column: 1/-1;
-  }
-  .lesson .actions {
-    flex-direction: column;
-    margin: 0;
-    gap: 8px;
-    align-self: stretch;
-    justify-content: center;
-  }
-  .lesson .actions button {
-    width: 100%;
-    flex: 1;
-    max-height: 60px;
-    font-size: 14px;
-    padding: 0 6px;
-    gap: 5px;
-  }
   .lesson .coach {
     padding: 10px;
     gap: 9px;
@@ -2033,7 +2005,7 @@ main.page-view:not(.focus) {
     padding: 7px 4px;
   }
   .lesson:not(.focus) .playfield {
-    max-width: calc(clamp(395px, 100dvh - 389px, 610px) + var(--frame) - 2px);
+    max-width: max(340px, 100dvh - 308px);
   }
 }
 @media (max-width: 960px) and (min-width: 666px) {
@@ -2058,6 +2030,264 @@ nav button.active:hover {
 }
 @media (max-width: 1199px) {
   .practice-rail {
+    display: none;
+  }
+}
+
+/* Keep move assistance in reach before the coaching text and history. */
+.quick-undo {
+  display: none;
+}
+@media (max-width: 1199px), (pointer: coarse) {
+  .move-controls {
+    display: flex;
+    gap: 7px;
+    order: -1;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--surface);
+    padding-block: 6px;
+    margin: 0;
+    flex-shrink: 0;
+    container-type: inline-size;
+  }
+  .move-controls button {
+    min-width: 0;
+    min-height: 46px;
+    padding-inline: 5px;
+    gap: 5px;
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .move-controls .quick-undo {
+    display: flex;
+    color: var(--primary);
+    background: var(--tint);
+    border-color: var(--tint-border);
+  }
+  .move-controls .primary {
+    flex: 1.3;
+  }
+  .move-controls .secondary {
+    flex: 1;
+  }
+  .move-controls svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+  @container (max-width: 345px) {
+    .move-controls button {
+      font-size: 13px;
+      padding-inline: 2px;
+    }
+    .move-controls button:not(.quick-undo) svg {
+      display: none;
+    }
+  }
+  .lesson .body {
+    padding-top: 0;
+  }
+  .lesson .player .color,
+  .lesson .explain-link {
+    min-height: 34px;
+  }
+  .lesson .transport button {
+    min-height: 42px;
+  }
+}
+@media (max-width: 960px) {
+  nav button {
+    min-height: 39px;
+  }
+  .tools .icon,
+  .rail-open {
+    width: 36px;
+    height: 38px;
+  }
+  .lesson .board-tools .icon {
+    width: 34px;
+    height: 36px;
+  }
+  .lesson .playfield {
+    padding-inline: 9px;
+  }
+  .lesson .board-wrap {
+    margin-left: 14px;
+  }
+  .lesson .meter {
+    width: 8px;
+    left: -14px;
+  }
+}
+@media (max-width: 609px) {
+  .topbar {
+    grid-template-rows: 44px 40px;
+  }
+}
+@media (max-width: 374px) {
+  .tools .icon,
+  .rail-open,
+  .lesson .board-tools .icon {
+    width: 30px;
+  }
+}
+@media (min-width: 610px) and (max-width: 699px) {
+  .tools .icon,
+  .rail-open {
+    width: 30px;
+  }
+}
+@media (min-width: 700px) and (max-width: 960px) {
+  nav button {
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  .topbar {
+    grid-template-rows: 54px;
+    padding-inline: 14px;
+  }
+}
+@media (min-width: 666px) and (max-width: 960px) and (orientation: portrait) {
+  :root:has(main.lesson:not(.focus)),
+  :root:has(.practice.in-session:not(.menu)) {
+    --layout: min(calc(100% - 32px), 640px);
+  }
+}
+/* In a short, wide viewport, keep the position visible alongside the lesson. */
+@media (min-width: 568px) and (max-width: 960px) and (orientation: landscape) {
+  :root {
+    --side-board: clamp(238px, 100dvh - 117px, 49vw);
+    --frame: 34px;
+    --player: 40px;
+    --space: 8px;
+    --edge: 6px;
+    --layout: calc(100% - 20px);
+  }
+  .topbar {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: 44px;
+    padding: 0 9px;
+  }
+  nav {
+    grid-row: 1;
+    grid-column: 2;
+    gap: 1px;
+    margin: 0 6px;
+  }
+  nav button {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+  .tools .divider,
+  .tools .streak,
+  nav button svg {
+    display: none;
+  }
+  main.lesson:not(.focus) {
+    display: grid;
+    grid-template-columns: var(--side-board) minmax(0, 1fr);
+    gap: var(--space);
+    background: none;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+    align-items: start;
+  }
+  .lesson:not(.focus) .trainer {
+    display: flex;
+    min-width: 0;
+    overflow: clip;
+  }
+  .lesson:not(.focus) .playfield {
+    position: sticky;
+    top: 4px;
+    max-width: none;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    --player: 38px;
+  }
+  .lesson .player {
+    gap: 3px;
+  }
+  .lesson .player strong {
+    font-size: 14px;
+  }
+  .lesson .player .color {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .lesson .player .score {
+    flex-direction: column;
+    font-size: 11px;
+    line-height: 1.25;
+    gap: 0;
+    padding: 2px;
+  }
+  .lesson .player .score svg,
+  .lesson .player .explain-link span,
+  .lesson .player img,
+  .lesson .player:first-child .color,
+  .lesson .player:last-child:has(.color) strong {
+    display: none;
+  }
+  .lesson .player .explain-link {
+    padding-inline: 6px;
+  }
+  .lesson .player .selection,
+  .lesson .player .turn,
+  .lesson .player .legend {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .lesson .modes button {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .lesson .modes svg {
+    width: 15px;
+  }
+}
+
+@media (max-width: 609px) and (max-height: 700px) and (orientation: portrait) {
+  :root {
+    --space: 5px;
+    --edge: 4px;
+  }
+  .lesson:not(.focus) .playfield {
+    max-width: max(270px, 100dvh - 309px);
+    --player: 38px;
+  }
+  .lesson:not(.focus) .hero {
+    padding-block: 4px;
+    min-height: 52px;
+    gap: 1px;
+  }
+  .lesson .player img {
+    display: none;
+  }
+}
+@media (min-width: 568px) and (max-width: 960px) and (orientation: landscape) and (max-height: 399px) {
+  .lesson .player:first-child strong,
+  .lesson .player .turn span,
+  .brand img {
+    display: none;
+  }
+  .lesson .player:first-child .grow {
+    display: none;
+  }
+  .lesson .player .score {
+    margin-right: auto;
+  }
+  .tools .icon,
+  .rail-open {
+    width: 32px;
+  }
+  .lesson .modes button svg {
     display: none;
   }
 }

@@ -139,6 +139,7 @@
     prioritize: true,
     reflection: true,
     sound: true,
+    vibration: false,
     dots: true,
     coords: true,
     level: 0,
@@ -211,6 +212,7 @@
     navigate('Practice');
   }
   let ready = $state(false);
+  let supportsVibration = $state(false);
   let selection = $state(''),
     selectionWarning = $state(false);
   function onSelection(message: string, warning: boolean) {
@@ -226,15 +228,7 @@
     question = undefined;
     if (!q || q.feedback.retry) return;
     if (takeBack) {
-      if (mode === 'Play') undo();
-      else {
-        clear();
-        estimate = undefined;
-        ply--;
-        moves = moves.slice(0, ply);
-        delete comments[ply + 1];
-        analyse();
-      }
+      undo();
     } else if (!over && !completed && mode !== 'Explore' && !ourTurn) reply();
   }
   let busy = $state(false),
@@ -346,6 +340,8 @@
   let ourTurn = $derived(game.turn() === side || mode === 'Explore');
   let completed = $derived(guided && ply === line.moves.length);
   let boardLocked = $derived(busy || over || finished || !ourTurn || completed || reviewing);
+  let undoFloor = $derived(mode === 'Explore' ? 0 : playout ? saved!.ply + 2 : side === 'b' ? 1 : 0);
+  let undoDisabled = $derived(busy || reviewing || finished || ply <= undoFloor);
   let canRetry = $derived(reviewing && ourTurn && !finished && !over && (!playout || ply > saved!.ply));
   let mixing = $derived(!!activeMix && !completed);
   let blind = $derived(mixing && side === 'b');
@@ -466,6 +462,7 @@
   }
   onMount(() => {
     const stopMonitoring = monitorPage();
+    supportsVibration = typeof navigator.vibrate === 'function' && navigator.maxTouchPoints > 0;
     try {
       const options = JSON.parse(localStorage.getItem('knightly-settings') || '{}');
       Object.assign(settings, options);
@@ -550,6 +547,17 @@
     };
   });
   let audio: AudioContext | undefined;
+  function moveFeedback(capture = false, retry = false) {
+    if (settings.vibration && supportsVibration && !document.hidden) {
+      try {
+        navigator.vibrate(retry ? [18, 45, 18] : capture ? 25 : 12);
+      } catch {
+        // Some embedded browsers expose vibration but block it.
+        supportsVibration = false;
+      }
+    }
+    sound(capture, retry);
+  }
   function sound(capture = false, retry = false) {
     if (!settings.sound || !window.AudioContext) return;
     const ctx = (audio ??= new AudioContext());
@@ -719,7 +727,7 @@
     hint = undefined;
     engineMove = undefined;
     evaluation = '';
-    sound(!!m.captured);
+    moveFeedback(!!m.captured);
   }
   function storeGame() {
     if (mode !== 'Play' || playout) return;
@@ -833,7 +841,7 @@
     if (retry) {
       if (mode === 'Drill') round.miss(stats.drills, line, side, ply);
       missedMove = m;
-      sound(false, true);
+      moveFeedback(false, true);
       feedback = {
         retry: true,
         book: known,
@@ -915,16 +923,25 @@
     else if (n === moves.length && !ourTurn && !over && !completed && !finished) reply();
   }
   function undo() {
+    if (undoDisabled) return;
     let n = ply - 1;
-    while (n > 0 && (n % 2 === 0 ? 'w' : 'b') !== side) n--;
-    if (n < 0 || (n === 0 && side === 'b')) return;
+    // In Explore both sides are manual. Otherwise take back the reply too.
+    if (mode !== 'Explore' && ourTurn) n--;
+    if (n < undoFloor) return;
     clear();
     estimate = undefined;
+    if (mode === 'Drill') round.assisted = true;
     moves = moves.slice(0, n);
     ply = n;
     finished = false;
     comments = Object.fromEntries(Object.entries(comments).filter(([i]) => +i <= ply));
     storeGame();
+    if (mode === 'Explore') analyse();
+    revealBoard();
+  }
+  function revealBoard() {
+    if (boardWrap && boardWrap.getBoundingClientRect().top < 0)
+      boardWrap.scrollIntoView({ block: 'nearest' });
   }
   function retryHere() {
     if (!canRetry) return;
@@ -973,8 +990,7 @@
                 : 'Check which squares it can reach.')
     };
     await tick();
-    if (boardWrap && boardWrap.getBoundingClientRect().top < 0)
-      boardWrap.scrollIntoView({ block: 'nearest' });
+    revealBoard();
   }
   function reviewGame(g: SavedGame) {
     start(g.line, 'Explore', g.side, g.moves, true);
@@ -1346,7 +1362,7 @@
     games={stats.games}
     stats={stats.practice}
     today={practiceDay}
-    {sound}
+    sound={moveFeedback}
     coords={settings.coords}
     dots={settings.dots}
     openings={() => openLibrary('essentials')}
@@ -1639,7 +1655,22 @@
             {/if}
           </div>
         </div>
-        <div class="actions">
+        <div class="actions move-controls">
+          {#if !archive && !reviewing && !finished && !completed && !over && ourTurn}
+            <button
+              class="secondary quick-undo"
+              aria-label={missedMove ? 'Retry this position' : 'Undo move'}
+              disabled={busy || (!missedMove && undoDisabled)}
+              onclick={() => {
+                if (missedMove) {
+                  clear();
+                  revealBoard();
+                } else undo();
+              }}
+            >
+              <Undo2 size={17} />{missedMove ? 'Retry' : 'Undo'}
+            </button>
+          {/if}
           {#if archive}
             <button class="secondary" onclick={() => navigate('Progress')}><History />Saved games</button>
             {#if feedback?.bad && ply}
@@ -1999,10 +2030,7 @@
                 ? 'Return to the latest position to undo a move.'
                 : 'Undo your last move and the bot’s reply.'
             ])}
-            disabled={reviewing ||
-              busy ||
-              finished ||
-              ply <= (playout ? saved!.ply + 2 : side === 'b' ? 1 : 0)}
+            disabled={undoDisabled}
             onclick={undo}
           >
             <Undo2 />
@@ -2320,6 +2348,12 @@
         {/each}
       </div>
       <div class="mt-4">
+        {#if supportsVibration}
+          <label class="setting">
+            Vibrate on moves
+            <input type="checkbox" bind:checked={settings.vibration} />
+          </label>
+        {/if}
         {#each ['sound', 'coords', 'dots', 'attacks'] as item, i}
           <label class="setting">
             {['Move sounds', 'Board coordinates', 'Legal move dots', 'Attack arrows'][i]}

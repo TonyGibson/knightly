@@ -507,9 +507,6 @@
       font-size: 11.5px;
       white-space: nowrap;
     }
-    .collections .search input {
-      font-size: 14px;
-    }
   }
   @media (max-width: 960px) {
     .family-intro.catalog-head {
@@ -548,6 +545,13 @@
       width: 100%;
     }
     .collections .search {
+      min-height: 44px;
+    }
+    .search input {
+      font-size: 16px;
+    }
+    .filters select,
+    .filters label:last-child select {
       min-height: 40px;
     }
     .collection-heading {
@@ -676,9 +680,6 @@
     }
   }
   @media (max-width: 960px) {
-    .cards {
-      grid-template-columns: 1fr;
-    }
     .mix {
       padding: 14px;
     }
@@ -706,6 +707,24 @@
     }
     .line-tools .search {
       max-width: 100%;
+    }
+  }
+  @media (min-width: 665px) and (max-width: 960px) {
+    .collections {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+    }
+    .collections .search {
+      grid-column: 1/-1;
+    }
+    .collections ~ .cards :global(button),
+    .collections ~ .shelf :global(button) {
+      scroll-margin-top: 120px;
+    }
+  }
+  @media (max-width: 719px) {
+    .cards {
+      grid-template-columns: 1fr;
     }
   }
   @media (max-width: 600px) {

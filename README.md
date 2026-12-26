@@ -69,6 +69,8 @@ Use `←` and `→` to step through history, `Home` and `End` to jump to the sta
 
 ## Understanding a position
 
+On phones and tablets, **Undo** takes back your move and the reply. In Explore it takes back one move. When an incorrect attempt has already reset the board, **Retry** clears the feedback so you can try the same position again. On supported touch devices, turn on **Settings → Vibrate on moves** for short pulses on moves, captures and retries. Vibration is off by default and works independently of sound.
+
 **Hint** (H) highlights just the piece in blue. **Show move** adds the destination and arrow. Open **Explain position** (I) to compare the last move with the position before it. Select a square to see its attackers and defenders. **What it covers** shows the selected piece’s targets and marks the empty squares it controls. **Plan** previews up to four half-moves from the lesson or engine without playing them. Opening the plan counts as help during a drill.
 
 **Ask me about inaccurate moves** is on by default in Settings. After a move gets an inaccuracy, mistake or blunder grade, the trainer pauses for a question about a concrete effect of the engine’s reply or suggested alternative. Choose an answer or **Show explanation**, then switch between the original move, reply and alternative. The question highlights one feature of the position. A deeper engine search may prefer another line. An off-line move that earns a good grade just prompts a retry.

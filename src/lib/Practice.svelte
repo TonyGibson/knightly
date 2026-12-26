@@ -12,6 +12,7 @@
     ChevronRight,
     Eye,
     Lightbulb,
+    Undo2,
     RotateCcw,
     History,
     Target,
@@ -158,6 +159,8 @@
   let correct = $state(0);
   let token = 0;
   let sessionName = $state('');
+  let puzzleBoard = $state<HTMLDivElement>();
+  let firstPly = $derived(item?.mistake || lesson ? 0 : 1);
   let prompt = $derived(
     lesson
       ? lesson.title
@@ -196,7 +199,7 @@
     reversed = false;
     attacks = false;
     if (!item) return;
-    ply = item.mistake || lesson ? 0 : 1;
+    ply = firstPly;
     if (!item.mistake) {
       expected = asMove(board, item.moves[ply]);
       return;
@@ -329,6 +332,19 @@
       misses = [...misses, item];
     }
   }
+  function revealBoard() {
+    if (puzzleBoard && puzzleBoard.getBoundingClientRect().top < 0)
+      puzzleBoard.scrollIntoView({ block: 'nearest' });
+  }
+  function undoStep() {
+    if (busy || result || !item || (!failed && ply === firstPly)) return;
+    // An incorrect attempt is already rolled back. Preserve the previous correct move.
+    if (!failed) ply -= 2;
+    setBranch();
+    selection = '';
+    if (!item.mistake) expected = asMove(board, item.moves[ply]);
+    revealBoard();
+  }
   function show(reveal: boolean) {
     if (!expected || busy || result || branch) return;
     if (reveal ? !!hint : pieceHint) {
@@ -337,6 +353,7 @@
       detail = '';
       return;
     }
+    revealBoard();
     mark();
     failed = undefined;
     pieceHint = !reveal;
@@ -561,7 +578,7 @@
           />
         {:else if item}
           <div class="workspace">
-            <div class="puzzle-board">
+            <div class="puzzle-board" bind:this={puzzleBoard}>
               <div class="session-bar">
                 <button class="link change-topic" disabled={busy} onclick={() => (menu = !menu)}>
                   {menu ? 'Hide list' : 'Switch skill'}
@@ -622,7 +639,9 @@
             <div class="instructions">
               <div class="hero">
                 <h2 class="set-name">{sessionName === 'Mixed practice' ? 'Daily five' : sessionName}</h2>
-                <div class="progress">Position {index + 1} of {queue.length}</div>
+                <div class={['progress', { duplicate: !lesson }]}>
+                  Position {index + 1} of {queue.length}
+                </div>
               </div>
               <div class="set-content">
                 <div class="steps" aria-label="Set progress">
@@ -656,14 +675,19 @@
                     </p>
                   </div>
                   <p class="moves">{board.history().slice(-10).join(' ')}</p>
-                  <button class="primary" onclick={() => setBranch()}>Back to lesson</button>
-                  <button
-                    class="secondary"
-                    disabled={!branch.length}
-                    onclick={() => setBranch(branch?.slice(0, Math.floor((branch.length - 1) / 2) * 2))}
-                  >
-                    Undo move
-                  </button>
+                  <div class="branch-actions move-controls">
+                    <button class="primary" onclick={() => setBranch()}>Back to lesson</button>
+                    <button
+                      class="secondary"
+                      disabled={!branch.length}
+                      onclick={() => {
+                        setBranch(branch?.slice(0, Math.floor((branch.length - 1) / 2) * 2));
+                        revealBoard();
+                      }}
+                    >
+                      Undo move
+                    </button>
+                  </div>
                 {:else}
                   <h2 class="prompt">
                     {error
@@ -724,7 +748,15 @@
                   {:else}
                     {#if error}<button class="secondary" onclick={setup}>Retry analysis</button>
                     {:else}
-                      <div class="flex gap-2">
+                      <div class="flex gap-2 move-controls">
+                        <button
+                          class="secondary quick-undo"
+                          aria-label={failed ? 'Retry this position' : 'Undo move'}
+                          disabled={busy || (!failed && ply === firstPly)}
+                          onclick={undoStep}
+                        >
+                          <Undo2 size={17} />{failed ? 'Retry' : 'Undo'}
+                        </button>
                         <button
                           class="secondary flex-1"
                           aria-pressed={pieceHint}
@@ -954,6 +986,10 @@
   .set-content h2 {
     font-size: 22px;
   }
+  .branch-actions {
+    display: grid;
+    gap: 10px;
+  }
   .set-footer {
     margin-top: auto;
     border-top: 1px solid var(--border);
@@ -1114,16 +1150,33 @@
     .instructions {
       height: auto;
     }
+    .instructions {
+      --pad: 12px;
+      padding: 0 var(--pad);
+      overflow: clip;
+      gap: 10px;
+    }
+    .set-content {
+      display: contents;
+    }
+    .hero,
+    .set-footer {
+      margin-inline: calc(-1 * var(--pad));
+    }
+    .instructions:has(.move-controls) .hero {
+      margin-top: -5px;
+    }
+    .hero .progress.duplicate {
+      display: none;
+    }
     .topics {
       order: 0;
     }
     .hero {
-      height: 82px;
-      min-height: 82px;
+      height: auto;
+      min-height: 52px;
+      padding-block: 9px;
       gap: 4px;
-    }
-    .set-content {
-      gap: 10px;
     }
     .session-bar,
     .board-bottom {
@@ -1147,7 +1200,45 @@
       padding: 15px;
     }
     .session-bar .icon {
-      width: 28px;
+      width: 36px;
+      height: 38px;
+    }
+    .session-bar .link {
+      min-height: 40px;
+    }
+    .puzzle-board {
+      padding-inline: 10px;
+      --player: 40px;
+    }
+  }
+  @media (max-width: 960px) and (orientation: portrait) {
+    .puzzle-board {
+      width: min(100%, max(285px, 100dvh - 238px));
+      margin-inline: auto;
+    }
+  }
+  @media (min-width: 568px) and (max-width: 960px) and (orientation: landscape) {
+    .practice.in-session {
+      display: grid;
+      grid-template-columns: var(--side-board) minmax(0, 1fr);
+      align-items: start;
+    }
+    .session-bar .link {
+      font-size: 12px;
+      padding-inline: 0;
+    }
+    .session-bar,
+    .session-bar span {
+      gap: 2px;
+    }
+    .puzzle-board {
+      position: sticky;
+      top: 4px;
+    }
+  }
+  @media (max-width: 1199px), (pointer: coarse) {
+    .move-controls.branch-actions {
+      display: flex;
     }
   }
 </style>

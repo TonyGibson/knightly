@@ -123,6 +123,7 @@
     padding: 5px;
   }
   .scenarios button {
+    min-height: 44px;
     display: flex;
     align-items: center;
     gap: 9px;
@@ -130,6 +131,11 @@
     padding: 7px 10px;
     font-weight: 600;
     font-size: 13px;
+  }
+  @media (min-width: 720px) and (max-width: 960px) {
+    .sets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .scenarios :global(svg) {
     margin-left: auto;

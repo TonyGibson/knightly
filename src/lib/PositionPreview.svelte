@@ -139,6 +139,12 @@
     z-index: 1;
   }
 
+  @media (pointer: coarse) {
+    .moves button {
+      min-width: 35px;
+      min-height: 36px;
+    }
+  }
   @media (max-width: 450px) {
     .overview {
       column-gap: 12px;

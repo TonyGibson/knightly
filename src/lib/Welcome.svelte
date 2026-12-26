@@ -416,8 +416,10 @@
       justify-content: center;
     }
     .choices button {
-      flex: 1 1 169px;
+      flex: 1 1 149px;
       padding-inline: 6px;
+      min-height: 46px;
+      gap: 5px;
     }
     h2 {
       margin: 20px 0 12px;

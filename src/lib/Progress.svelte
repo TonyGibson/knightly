@@ -374,6 +374,11 @@
       background-repeat: no-repeat;
     }
   }
+  @media (min-width: 720px) and (max-width: 960px) {
+    .line-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
   @media (max-width: 525px) {
     .stats {
       display: grid;
