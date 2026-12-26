@@ -1,21 +1,66 @@
 <script lang="ts">
-  import { ArrowRight, ChevronRight, LibraryBig, Puzzle } from '@lucide/svelte';
+  import { lessons } from './book';
+  import Piece from './Piece.svelte';
+  import { endgameLessons } from './endgames';
+  import type { PracticeStats } from './practice';
+  import { ArrowRight, LibraryBig, Puzzle } from '@lucide/svelte';
 
   let {
     hasBoard,
+    stats,
+    today,
+    due,
     learn,
     browse,
     practice,
+    endgames,
     play,
     progress
   }: {
     hasBoard: boolean;
+    stats: PracticeStats;
+    today: string;
+    due: number;
     learn: () => void;
     browse: () => void;
     practice: () => void;
+    endgames: () => void;
     play: () => void;
     progress: () => void;
   } = $props();
+  let solved = $derived(stats.day === today ? stats.today.length : 0);
+  let learned = $derived(endgameLessons.filter((p) => stats.log[p.id]?.streak > 0).length);
+  let paths = $derived([
+    {
+      name: 'Openings',
+      kind: 'books',
+      action: browse,
+      caption: lessons.length + ' guided opening lines'
+    },
+    {
+      name: 'Daily puzzles',
+      kind: 'puzzle',
+      action: practice,
+      caption: solved >= 5 ? solved + ' solved today' : solved + ' of 5 today'
+    },
+    {
+      name: 'Endgames',
+      kind: 'rook',
+      action: endgames,
+      caption: learned
+        ? learned + ' of ' + endgameLessons.length + ' without hints'
+        : endgameLessons.length + ' guided finishes'
+    },
+    { name: 'Play a bot', kind: 'bot', action: play, caption: 'Stockfish · 3 levels' },
+    {
+      name: 'Review moves',
+      kind: 'owl',
+      action: progress,
+      caption: due
+        ? due + (due === 1 ? ' opening line' : ' opening lines') + ' to retry'
+        : 'Replay your mistakes'
+    }
+  ]);
 </script>
 
 <main class="welcome">
@@ -40,21 +85,24 @@
 
   <h2>More ways to practice</h2>
   <div class="paths">
-    <button onclick={practice}>
-      <span class="puzzle"><Puzzle size={40} fill="#ffca63" stroke="#98511b" /></span>
-      <span><strong>Daily puzzles</strong>Sharpen your tactics with five positions a day.</span>
-      <ChevronRight size={22} />
-    </button>
-    <button onclick={play}>
-      <img src="/bot.svg" alt="" />
-      <span><strong>Play a bot</strong>Pick a level and play a full game against Stockfish.</span>
-      <ChevronRight size={22} />
-    </button>
-    <button onclick={progress}>
-      <img src="/coach.svg" alt="" />
-      <span><strong>Review your moves</strong>Replay past games and retry the moves you missed.</span>
-      <ChevronRight size={22} />
-    </button>
+    {#each paths as path}
+      <button onclick={path.action}>
+        <span class={['badge', path.kind]}>
+          {#if path.kind === 'books'}<LibraryBig size={28} fill="#a0d4fa" stroke="#225c89" />
+          {:else if path.kind === 'puzzle'}<Puzzle size={29} fill="#ffca63" stroke="#98511b" />
+          {:else if path.kind === 'rook'}<Piece color="w" type="r" />
+          {:else}<img src={path.kind === 'bot' ? '/bot.svg' : '/coach.svg'} alt="" />{/if}
+        </span>
+        <strong>{path.name}</strong>
+        <span class="arrow"><ArrowRight size={18} /></span>
+        <span class="caption">
+          {#if path.kind === 'puzzle'}<span class="segments" aria-hidden="true">
+              {#each Array(5) as _, i}<i class={{ filled: i < solved }}></i>{/each}
+            </span>{/if}
+          {path.caption}
+        </span>
+      </button>
+    {/each}
   </div>
 </main>
 
@@ -139,44 +187,123 @@
   }
   .paths {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space);
   }
   .paths button {
     display: grid;
-    grid-template-columns: clamp(48px, 4.4vw, 62px) 1fr 20px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: clamp(12px, 1.25vw, 19px);
-    border-radius: var(--radius);
+    gap: 13px clamp(7px, 0.75vw, 10px);
+    align-content: start;
+    padding: clamp(13px, 1.25vw, 18px);
     background: var(--surface);
     border: 1px solid var(--border);
     box-shadow: var(--shadow);
-    padding: clamp(18px, 2vw, 28px) clamp(16px, 1.6vw, 24px);
+    border-radius: var(--radius);
     text-align: left;
-    font-size: clamp(14px, 1.08vw, 16px);
-    color: var(--muted);
-    line-height: 1.45;
-    font-weight: 500;
+    transition:
+      border-color 0.16s,
+      box-shadow 0.16s;
   }
-  .paths button:hover {
+  .paths button:is(:hover, :focus-visible) {
     border-color: var(--primary);
-    background: var(--tint);
+    box-shadow: 0 5px 18px #12674412;
   }
   .paths strong {
-    display: block;
-    font:
-      800 clamp(17px, 1.36vw, 20px)/1.3 'Manrope Variable',
-      sans-serif;
-    letter-spacing: -0.03em;
-    margin-bottom: 5px;
     color: var(--ink);
+    font:
+      800 clamp(16px, 1.3vw, 18px)/1.2 'Manrope Variable',
+      sans-serif;
+    letter-spacing: -0.035em;
   }
-  .puzzle {
+  .caption {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: clamp(13px, 1.06vw, 15px);
+    font-weight: 520;
+    color: var(--muted);
+  }
+  .segments {
+    display: flex;
+    gap: 3px;
+  }
+  .segments i {
+    border: 0;
+    width: 10px;
+    height: 6px;
+    background: var(--tint-border);
+    border-radius: 5px;
+  }
+  .segments .filled {
+    background: var(--primary);
+  }
+  .badge,
+  .arrow {
     display: grid;
     place-items: center;
+  }
+  .arrow {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--soft);
+    color: var(--primary);
+    transition:
+      background-color 0.16s,
+      color 0.16s;
+  }
+  .paths button:is(:hover, :focus-visible) .arrow {
+    background: var(--primary);
+    color: var(--surface);
+  }
+  .badge {
+    width: clamp(39px, 3.2vw, 44px);
     aspect-ratio: 1;
-    border-radius: 26%;
+    border-radius: 28%;
+  }
+  .books {
+    background: #dff1ff;
+  }
+  .puzzle {
     background: #ffedcc;
+  }
+  .rook {
+    background: #e1e8ff;
+  }
+  .rook :global(svg) {
+    width: 82%;
+  }
+  .owl {
+    background: #fae5d8;
+  }
+  .owl img {
+    width: 86%;
+  }
+  @media (max-width: 1199px) and (min-width: 691px) {
+    .paths {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .paths button {
+      grid-column: span 2;
+    }
+    .paths button:nth-last-child(-n + 2) {
+      grid-column: span 3;
+    }
+  }
+  @media (min-width: 691px) and (max-width: 769px), (min-width: 1200px) and (max-width: 1350px) {
+    .paths .arrow {
+      background: none;
+      width: 18px;
+    }
+    .paths button {
+      column-gap: 6px;
+    }
+    .caption {
+      font-size: 13px;
+    }
   }
   @media (max-width: 1080px) {
     .copy {
@@ -186,12 +313,6 @@
     .choices button {
       font-size: 14px;
       padding-inline: 12px;
-    }
-    .paths button {
-      grid-template-columns: 44px 1fr;
-    }
-    .paths button > :global(svg) {
-      display: none;
     }
   }
   @media (max-width: 900px) {
@@ -218,20 +339,34 @@
       background-size: auto 90%;
       background-position: 68% top;
     }
+  }
+  @media (max-width: 690px) {
     .paths {
       grid-template-columns: 1fr;
       gap: 10px;
     }
     .paths button {
-      grid-template-columns: 46px 1fr 20px;
-      padding: 15px 18px;
-      gap: 14px;
+      gap: 4px 12px;
+      padding: 15px;
     }
-    .paths button > :global(svg) {
-      display: block;
+    .badge {
+      grid-row: 1/3;
     }
-    .paths strong {
-      margin-bottom: 2px;
+    .arrow {
+      grid-column: 3;
+      grid-row: 1/3;
+    }
+    .caption {
+      grid-column: 2;
+    }
+  }
+  @media (max-width: 370px) {
+    .paths button {
+      padding: 12px;
+      column-gap: 8px;
+    }
+    .segments {
+      display: none;
     }
   }
   @media (max-width: 720px) {

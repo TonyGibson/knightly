@@ -63,6 +63,7 @@
   import PracticeRail from '../lib/PracticeRail.svelte';
   import Practice from '../lib/Practice.svelte';
   import {
+    endgameIndex,
     gamePuzzle,
     gamePositions,
     type Puzzle as TrainingPuzzle,
@@ -1324,9 +1325,13 @@
 {#if screen === 'Home'}
   <Welcome
     {hasBoard}
+    stats={stats.practice}
+    today={day(new Date())}
+    due={due.length}
     learn={() => (hasBoard ? navigate('Trainer') : choose(firstLesson, 'w', false))}
     browse={() => openLibrary()}
     practice={() => openPractice('mix')}
+    endgames={() => openPractice(endgameIndex)}
     play={() => (panel = 'New game')}
     progress={() => navigate('Progress')}
   />

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import EndgameMenu from './EndgameMenu.svelte';
+  import { endings, endgameLessons, reachesGoal, explainEnding } from './endgames';
   import SkillList from './SkillList.svelte';
   import { reportFailure } from './diagnostics';
   import Reflection from './Reflection.svelte';
@@ -24,6 +26,7 @@
   import { describeMove } from './notation';
   import {
     boardAt,
+    endgameIndex,
     gamePositions,
     groups,
     label,
@@ -98,7 +101,8 @@
   let handled: typeof request | undefined;
   $effect(() => {
     const next = request;
-    if (loading || busy || handled === next || !visible || (loadError && !next.puzzle)) return;
+    if (busy || handled === next || !visible) return;
+    if (next.exercise !== endgameIndex && !next.puzzle && (loading || loadError)) return;
     handled = next;
     untrack(() => {
       if (next.puzzle) {
@@ -116,17 +120,30 @@
       if (hint || pieceHint) show(!!hint);
     }
   }
+
+  let choosingEnding = $state(false);
+  let coaching = $state(true);
   let count = $derived(stats.day === today ? stats.today.length : 0);
   let due = $derived(
-    [...puzzles, ...saved].filter((p) => (stats.log[p.id]?.due ?? Infinity) <= Date.now()).length
+    [...puzzles, ...saved, ...endgameLessons].filter(
+      (p) => (stats.log[p.id]?.due ?? Infinity) <= Date.now()
+    ).length
   );
   let queue = $state.raw<Puzzle[]>([]);
   let index = $state(0);
   let item = $derived(queue[index]);
   let ply = $state(0);
   let result = $state.raw<Move>();
-  let board = $derived(result ? new Chess(result.after) : item ? boardAt(item, ply) : new Chess());
-  let bottom = $derived(item ? boardAt(item, item.mistake ? 0 : 1).turn() : 'w');
+  let lesson = $derived(item?.lesson);
+  let branch = $state.raw<string[]>();
+  let board = $derived.by(() => {
+    if (result) return new Chess(result.after);
+    const game = item ? boardAt(item, ply) : new Chess();
+    for (const move of branch ?? []) game.move(move);
+    return game;
+  });
+  let outcome = $derived(branch ? explainEnding(board) : '');
+  let bottom = $derived(item ? boardAt(item, item.mistake || lesson ? 0 : 1).turn() : 'w');
   let expected = $state.raw<Move>();
   let baseline = $state.raw<Evaluation>();
   let busy = $state(false);
@@ -142,13 +159,15 @@
   let token = 0;
   let sessionName = $state('');
   let prompt = $derived(
-    item?.mistake
-      ? 'Improve your move'
-      : item?.themes.includes('mateIn1')
-        ? 'Find mate in one'
-        : ply > 1
-          ? 'Finish the sequence'
-          : 'Find the best move'
+    lesson
+      ? lesson.title
+      : item?.mistake
+        ? 'Improve your move'
+        : item?.themes.includes('mateIn1')
+          ? 'Find mate in one'
+          : ply > 1
+            ? 'Finish the sequence'
+            : 'Find the best move'
   );
   let topic = $derived(item ? themeFor(item) : '');
   let summary = $derived(queue.length > 0 && !item);
@@ -156,6 +175,7 @@
   let last = $derived(board.history({ verbose: true }).at(-1));
   let focusHint = $derived(groups.find((g) => g.name === sessionName)?.hint);
   function reset() {
+    branch = undefined;
     question = undefined;
     token++;
     engine.close();
@@ -176,7 +196,7 @@
     reversed = false;
     attacks = false;
     if (!item) return;
-    ply = item.mistake ? 0 : 1;
+    ply = item.mistake || lesson ? 0 : 1;
     if (!item.mistake) {
       expected = asMove(board, item.moves[ply]);
       return;
@@ -201,6 +221,7 @@
     groups.map((_, n) => {
       const pool = puzzles.filter((p) => matchingGroup(p, n));
       const tried = pool.filter((p) => stats.log[p.id]);
+      if (groups[n].guided) return endgameLessons.length + ' lessons · ' + pool.length + ' puzzles';
       return tried.length
         ? tried.filter((p) => stats.log[p.id].streak > 0).length + ' of ' + tried.length + ' unaided'
         : pool.length + ' puzzles';
@@ -209,6 +230,7 @@
   // Switching topics in an open practice session preserves the exact puzzle and any help used.
   function snapshot() {
     return {
+      branch,
       reversed,
       attacks,
       queue,
@@ -230,7 +252,13 @@
   function saveSet() {
     if (item && !busy && !error) paused.set(sessionName, snapshot());
   }
-  function selectSet(group: SetKey) {
+  function showEndgames() {
+    back();
+    choosingEnding = true;
+    window.scrollTo(0, 0);
+  }
+  function selectSet(group: SetKey, randomEndgames = false) {
+    if (group === endgameIndex && !randomEndgames) return showEndgames();
     const name =
       typeof group === 'number'
         ? groups[group].name
@@ -239,8 +267,19 @@
           : group === 'review'
             ? 'Review'
             : 'Mixed practice';
+    openSet(name, () =>
+      session(group === 'review' ? [...puzzles, ...endgameLessons] : puzzles, saved, stats, group)
+    );
+  }
+  function openEnding(set: (typeof endings)[number], at?: number) {
+    if (at !== undefined) paused.delete(set.name);
+    openSet(set.name, () => (at === undefined ? set.positions : [set.positions[at]]));
+  }
+  function openSet(name: string, items: () => Puzzle[]) {
+    choosingEnding = false;
     menu = false;
     if (item && name === sessionName) return;
+    window.scrollTo(0, 0);
     saveSet();
     const stored = paused.get(name);
     if (stored) {
@@ -248,6 +287,7 @@
       reset();
       sessionName = name;
       ({
+        branch,
         reversed,
         attacks,
         queue,
@@ -264,9 +304,10 @@
         pieceHint,
         detail
       } = stored);
-    } else start(name, session(puzzles, saved, stats, group));
+    } else start(name, items());
   }
   function start(name: string, items: Puzzle[]) {
+    choosingEnding = false;
     sessionName = name;
     queue = items;
     index = 0;
@@ -275,6 +316,7 @@
     void setup();
   }
   function back() {
+    choosingEnding = false;
     saveSet();
     menu = false;
     reset();
@@ -288,7 +330,7 @@
     }
   }
   function show(reveal: boolean) {
-    if (!expected || busy || result) return;
+    if (!expected || busy || result || branch) return;
     if (reveal ? !!hint : pieceHint) {
       hint = undefined;
       pieceHint = false;
@@ -306,14 +348,54 @@
         ' on ' +
         expected.from +
         '. ' +
-        (motifs[topic] ?? focusHint ?? 'Consider checks, captures and threats.');
+        (lesson?.steps[ply / 2] ??
+          motifs[topic] ??
+          focusHint ??
+          'Consider checks, captures and threats.');
   }
   function next() {
     if (!result) mark();
     index++;
     void setup();
   }
+  function setBranch(moves?: string[]) {
+    token++;
+    engine.close();
+    branch = moves;
+    busy = false;
+    error = false;
+    hint = undefined;
+    pieceHint = false;
+    failed = undefined;
+    detail = '';
+  }
+  function explore() {
+    const move = failed;
+    setBranch([]);
+    if (move) void playBranch(move);
+  }
+  async function playBranch(move: Move) {
+    if (!branch || busy || outcome) return;
+    const id = token;
+    branch = [...branch, move.lan];
+    sound(!!move.captured);
+    if (board.isGameOver()) return;
+    busy = true;
+    try {
+      const [reply] = await engine.search(board.fen(), 13);
+      if (id !== token) return;
+      const answer = asMove(board, reply.pv[0]);
+      if (!answer) throw Error('Missing reply');
+      branch = [...branch, answer.lan];
+      sound(!!answer.captured);
+    } catch {
+      if (id === token) error = true;
+    } finally {
+      if (id === token) busy = false;
+    }
+  }
   async function play(m: Move) {
+    if (branch) return playBranch(m);
     if (!expected || busy || result) return;
     const id = token;
     busy = true;
@@ -321,7 +403,16 @@
     pieceHint = false;
     failed = undefined;
     detail = '';
-    let accepted = m.lan === expected.lan || m.san.endsWith('#');
+    let accepted = m.lan === expected.lan || (lesson ? reachesGoal(m) : m.san.endsWith('#'));
+    if (lesson && !accepted) {
+      const after = new Chess(m.after);
+      const capture = after.moves({ verbose: true }).find((reply) => reply.captured);
+      detail =
+        explainEnding(after) ||
+        (capture
+          ? 'The king can capture your ' + names[capture.captured!] + ' on ' + capture.to + '.'
+          : 'This is a different move from the guided example. Try it against Stockfish or follow the lesson.');
+    }
     if (baseline) {
       try {
         const after = new Chess(m.after).isGameOver() ? undefined : (await engine.search(m.after))[0];
@@ -371,7 +462,12 @@
       return;
     }
     sound(!!m.captured);
-    if (!item.mistake && ply + 1 < item.moves.length && !m.san.endsWith('#')) {
+    if (
+      !item.mistake &&
+      ply + 1 < item.moves.length &&
+      !m.san.endsWith('#') &&
+      !(lesson && m.promotion)
+    ) {
       ply++;
       expected = undefined;
       await new Promise((resolve) => setTimeout(resolve, 450));
@@ -391,25 +487,31 @@
     busy = false;
     if (!detail)
       detail =
-        motifs[topic] ??
-        focusHint ??
-        'Trace the moves again. Notice what changed after each check, capture or threat.';
+        (lesson &&
+          (m.lan === expected.lan
+            ? lesson.takeaway
+            : m.promotion
+              ? 'Your promotion is safe. The king cannot capture your new piece.'
+              : explainEnding(board))) ||
+        (motifs[topic] ??
+          focusHint ??
+          'Trace the moves again. Notice what changed after each check, capture or threat.');
   }
 </script>
 
 {#if visible}
   <main class="practice-view" style:--light={palette[0]} style:--dark={palette[1]}>
     {#if question}<Reflection {bottom} {question} done={() => (question = undefined)} />{/if}
-    <div class={['practice', { 'in-session': item || summary, menu }]}>
+    <div class={['practice', { 'in-session': item || summary, menu, choosingEnding }]}>
       <aside class="topics" aria-label="Practice topics">
         <div class="list-heading">
           <ListChecks size={19} />
           <h3>Practice list</h3>
         </div>
-        {#if item || summary}
+        {#if item || summary || choosingEnding}
           <button
             class="topic"
-            disabled={busy || loading}
+            disabled={busy || loading || loadError}
             aria-pressed={sessionName === 'Mixed practice' && !!item}
             onclick={() => selectSet('mix')}
           >
@@ -435,23 +537,39 @@
         <h4>Focus on a skill</h4>
         <SkillList
           open={selectSet}
-          active={item ? sessionName : ''}
+          active={choosingEnding || lesson ? 'Endgames' : item ? sessionName : ''}
           details={skillDetails}
-          disabled={loading || busy}
+          disabled={loading || busy || loadError}
         />
-        {#if item || summary}<button class="link overview" disabled={busy} onclick={back}>
+        {#if item || summary || choosingEnding}<button
+            class="link overview"
+            disabled={busy}
+            onclick={back}
+          >
             ‹ Practice menu
           </button>{/if}
       </aside>
       <div class="practice-main">
-        {#if item}
+        {#if choosingEnding}
+          <button class="link change-topic" onclick={back}>‹ Practice menu</button>
+          <EndgameMenu
+            {stats}
+            open={openEnding}
+            count={puzzles.filter((p) => matchingGroup(p, endgameIndex)).length}
+            resume={(name) => paused.has(name)}
+            puzzles={() => selectSet(endgameIndex, true)}
+          />
+        {:else if item}
           <div class="workspace">
             <div class="puzzle-board">
               <div class="session-bar">
                 <button class="link change-topic" disabled={busy} onclick={() => (menu = !menu)}>
                   {menu ? 'Hide list' : 'Switch skill'}
                 </button>
-                <strong>Position {index + 1} of {queue.length}</strong>
+                {#if lesson}<button class="link" disabled={busy} onclick={showEndgames}>
+                    ‹ Endgames
+                  </button>
+                {:else}<strong>Position {index + 1} of {queue.length}</strong>{/if}
                 <span>
                   <button
                     class={['icon', { lit: attacks }]}
@@ -477,21 +595,27 @@
                 hintSquare={pieceHint ? expected?.from : undefined}
                 {attacks}
                 onSelection={(message) => (selection = message)}
-                disabled={busy || !!result || !expected || error}
+                disabled={busy || !!result || !expected || error || !!outcome}
               />
               <div class="board-bottom">
                 <strong>
                   <i class={{ black: bottom === 'b' }}></i>{bottom === 'w' ? 'White' : 'Black'}
-                  {result ? '' : 'to move'}
+                  {result || outcome ? '' : busy ? ' · thinking…' : 'to move'}
                 </strong>
                 <span>
                   {selection && !result
                     ? selection
                     : result
                       ? 'Solved'
-                      : item.mistake
-                        ? 'From your game'
-                        : 'Difficulty ' + item.rating}
+                      : branch
+                        ? 'Free play'
+                        : lesson
+                          ? lesson.goal === 'mate'
+                            ? 'Goal · Checkmate'
+                            : 'Promote safely'
+                          : item.mistake
+                            ? 'From your game'
+                            : 'Difficulty ' + item.rating}
                 </span>
               </div>
             </div>
@@ -510,69 +634,124 @@
                     ></span>{/each}
                 </div>
 
-                <h2 class="prompt">
-                  {error
-                    ? 'Analysis unavailable'
-                    : result
-                      ? result.san + (result.san.endsWith('#') ? ' · Checkmate' : ' · Solved')
-                      : failed
-                        ? 'Try again · ' + failed.san
+                {#if branch}
+                  <h2 class="prompt">
+                    {error
+                      ? 'Analysis unavailable'
+                      : outcome
+                        ? board.isCheckmate()
+                          ? 'Checkmate'
+                          : 'Draw'
                         : busy
-                          ? 'Thinking…'
-                          : prompt}
-                </h2>
-                {#if !item.mistake}
-                  <p class="moves">{logMoves.join(' ')}{result ? ' ' + result.san : ''}</p>
-                {/if}
-                <div class={['explanation', { miss: !!failed }]} aria-live="polite">
-                  <img src="/coach.svg" alt="" />
-                  <div>
-                    {#if result}<strong>{item.mistake ? 'Game review' : label(topic)}</strong>{/if}
+                          ? 'Stockfish is thinking…'
+                          : 'Play it out'}
+                  </h2>
+                  <div class="explanation" aria-live="polite">
+                    <img src="/coach.svg" alt="" />
                     <p>
                       {error
-                        ? 'Try the local engine again or skip this position.'
-                        : detail ||
-                          (item.mistake
-                            ? 'You had a better option here. What is your opponent threatening?'
-                            : (last ? describeMove(last) + ' ' : '') +
-                              (focusHint ?? 'Check both sides for checks, captures and threats.'))}
+                        ? 'Undo your move to try again, or return to the guided example.'
+                        : outcome ||
+                          'Try any legal move against Stockfish. Your lesson is paused and your score stays the same.'}
                     </p>
                   </div>
-                </div>
-
-                {#if result}
-                  <p class="muted">
-                    {assisted ? 'Saved for another try.' : 'Solved without help.'}
-                    {correct} of {index + 1} without help.
-                  </p>
-                  <button class="primary w-full" onclick={next}>
-                    {index + 1 < queue.length ? 'Next position' : 'See results'}<ArrowRight size={17} />
+                  <p class="moves">{board.history().slice(-10).join(' ')}</p>
+                  <button class="primary" onclick={() => setBranch()}>Back to lesson</button>
+                  <button
+                    class="secondary"
+                    disabled={!branch.length}
+                    onclick={() => setBranch(branch?.slice(0, Math.floor((branch.length - 1) / 2) * 2))}
+                  >
+                    Undo move
                   </button>
                 {:else}
-                  {#if error}<button class="secondary" onclick={setup}>Retry analysis</button>
-                  {:else}
-                    <div class="flex gap-2">
-                      <button
-                        class="secondary flex-1"
-                        aria-pressed={pieceHint}
-                        disabled={busy}
-                        onclick={() => show(false)}
-                      >
-                        <Lightbulb size={16} />{pieceHint ? 'Hide hint' : 'Hint'}
+                  <h2 class="prompt">
+                    {error
+                      ? 'Analysis unavailable'
+                      : result
+                        ? result.san + (result.san.endsWith('#') ? ' · Checkmate' : ' · Solved')
+                        : failed
+                          ? (lesson ? 'You tried ' : 'Try again · ') + failed.san
+                          : busy
+                            ? 'Thinking…'
+                            : prompt}
+                  </h2>
+                  {#if lesson && !result}<div class="lesson-step">
+                      <strong class="progress">
+                        Step {Math.floor(ply / 2) + 1} of {lesson.steps.length}{last && !busy
+                          ? ' · ' + (last.color === 'b' ? 'Black' : 'White') + ' played ' + last.san
+                          : ''}
+                      </strong>
+                      <button class="link" aria-pressed={coaching} onclick={() => (coaching = !coaching)}>
+                        {coaching ? 'Hide coaching' : 'Show coaching'}
                       </button>
-                      <button
-                        class="primary flex-1"
-                        aria-pressed={!!hint}
-                        disabled={busy}
-                        onclick={() => show(true)}
-                      >
-                        <Eye size={16} />{hint ? 'Hide move' : 'Show move'}
-                      </button>
-                    </div>
+                    </div>{:else if !item.mistake}
+                    <p class="moves">{logMoves.join(' ')}{result ? ' ' + result.san : ''}</p>
                   {/if}
-                  <button class="link" disabled={busy} onclick={next}>
-                    Skip and review later <ChevronRight size={15} />
-                  </button>
+                  <div class={['explanation', { miss: !!failed }]} aria-live="polite">
+                    <img src="/coach.svg" alt="" />
+                    <div>
+                      {#if result}<strong>
+                          {lesson ? lesson.title : item.mistake ? 'Game review' : label(topic)}
+                        </strong>{/if}
+                      <p>
+                        {error
+                          ? 'Try the local engine again or skip this position.'
+                          : detail ||
+                            (lesson
+                              ? coaching
+                                ? lesson.steps[Math.floor(ply / 2)]
+                                : lesson.goal === 'mate'
+                                  ? 'Find the moves that force checkmate. Watch the king’s escape squares.'
+                                  : 'Promote to a queen or rook that the king cannot take.'
+                              : '') ||
+                            (item.mistake
+                              ? 'You had a better option here. What is your opponent threatening?'
+                              : (last ? describeMove(last) + ' ' : '') +
+                                (focusHint ?? 'Check both sides for checks, captures and threats.'))}
+                      </p>
+                    </div>
+                  </div>
+
+                  {#if result}
+                    <p class="muted">
+                      {assisted ? 'Saved for another try.' : 'Solved without help.'}
+                      {correct} of {index + 1} without help.
+                    </p>
+                    <button class="primary w-full" onclick={next}>
+                      {index + 1 < queue.length ? 'Next position' : 'See results'}<ArrowRight size={17} />
+                    </button>
+                  {:else}
+                    {#if error}<button class="secondary" onclick={setup}>Retry analysis</button>
+                    {:else}
+                      <div class="flex gap-2">
+                        <button
+                          class="secondary flex-1"
+                          aria-pressed={pieceHint}
+                          disabled={busy}
+                          onclick={() => show(false)}
+                        >
+                          <Lightbulb size={16} />{pieceHint ? 'Hide hint' : 'Hint'}
+                        </button>
+                        <button
+                          class="primary flex-1"
+                          aria-pressed={!!hint}
+                          disabled={busy}
+                          onclick={() => show(true)}
+                        >
+                          <Eye size={16} />{hint ? 'Hide move' : 'Show move'}
+                        </button>
+                      </div>
+                    {/if}
+                    {#if lesson}
+                      <button class="secondary" disabled={busy} onclick={explore}>
+                        {failed ? 'Play out ' + failed.san : 'Play it out'} against Stockfish
+                      </button>
+                    {/if}
+                    <button class="link" disabled={busy} onclick={next}>
+                      Skip and review later <ChevronRight size={15} />
+                    </button>
+                  {/if}
                 {/if}
               </div>
               <div class="set-footer">
@@ -593,6 +772,11 @@
               <button class="primary" onclick={() => start('Retry', misses)}>
                 <RotateCcw size={17} />Retry {misses.length}
                 {misses.length === 1 ? 'position' : 'positions'}
+              </button>
+            {/if}
+            {#if queue.some((p) => p.lesson)}
+              <button class="primary" onclick={showEndgames}>
+                Choose another endgame <ArrowRight size={17} />
               </button>
             {/if}
             <button class="secondary" onclick={playBot}>Play a bot <ArrowRight size={17} /></button>
@@ -686,6 +870,10 @@
     scrollbar-width: thin;
     scrollbar-color: var(--scroll-thumb) transparent;
   }
+  .practice.choosingEnding .practice-main {
+    height: auto;
+    overflow: visible;
+  }
   .practice:not(.in-session) .practice-main,
   .summary {
     display: block;
@@ -739,6 +927,18 @@
     font-size: clamp(21px, 1.8vw, 27px);
     line-height: 1.2;
     max-width: 72%;
+  }
+  .lesson-step {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .lesson-step .link {
+    padding: 0;
+    white-space: nowrap;
+    font-size: 13px;
   }
   .progress {
     color: var(--primary);
@@ -891,7 +1091,7 @@
       grid-column: 1/-1;
       height: auto;
     }
-    .practice:not(.in-session) .topics,
+    .practice:not(.in-session):not(.choosingEnding) .topics,
     .menu .topics {
       display: block;
       max-height: 38dvh;

@@ -15,8 +15,13 @@ try {
   await page.goto(process.env.TEST_URL || 'http://127.0.0.1:5173/', { waitUntil: 'networkidle' });
   await expect(page.locator('main.welcome h1')).toContainText('Learn chess');
   await expect(page.locator('.lesson')).toHaveCount(0);
-  for (const width of [1440, 1100, 950, 740, 390, 320]) {
+  for (const width of [1440, 1280, 1200, 1100, 950, 740, 691, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
+    const cards = page.locator('.paths button');
+    await expect(cards).toHaveCount(5);
+    expect(
+      await cards.locator('strong').evaluateAll((titles) => titles.every((t) => t.offsetHeight < 30))
+    ).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   expect(engines).toEqual([]);
@@ -32,13 +37,16 @@ try {
   await click('Back to trainer');
   await expect(square('e5')).toHaveAttribute('aria-label', /black pawn/);
   await home();
+  await click(/^Openings /);
+  await expect(page.locator('.library-screen')).toBeVisible();
+  await home();
   await click('Browse openings');
   await expect(page.locator('.library-screen')).toBeVisible();
   await home();
   await click(/^Daily puzzles/);
   await expect(page.locator('.practice-view .puzzle-board')).toBeVisible();
   await home();
-  await click(/^Review your moves/);
+  await click(/^Review moves/);
   await expect(page.locator('.progress-screen')).toBeVisible();
   await home();
   await click(/^Play a bot/);

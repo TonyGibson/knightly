@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import type { Color, Move } from 'chess.js';
+import type { Lesson } from './endgames';
 import type { Feedback } from './engine';
 
 export type Puzzle = {
@@ -9,6 +10,7 @@ export type Puzzle = {
   themes: string[];
   rating: number;
   mistake?: string;
+  lesson?: Lesson;
 };
 export type RecordEntry = { streak: number; due: number; misses: number };
 export type PracticeStats = {
@@ -45,6 +47,7 @@ export const groups = [
   },
   {
     name: 'Endgames',
+    guided: true,
     tags: [
       'pawnEndgame',
       'rookEndgame',
@@ -61,6 +64,7 @@ export const groups = [
     hint: 'Calculate your opponent’s best response before you commit.'
   }
 ];
+export const endgameIndex = groups.findIndex((g) => g.guided);
 export const motifs: Record<string, string> = {
   backRankMate: 'A trapped king can be mated on its home rank. Check its escape squares first.',
   smotheredMate: 'The king’s own pieces block its exits. A knight can jump over them.',
@@ -177,7 +181,7 @@ export function record(stats: PracticeStats, p: Puzzle, clean: boolean, now = Da
   };
   stats.attempts++;
   if (clean) stats.clean++;
-  if (!p.mistake && (!old || old.due <= now)) {
+  if (!p.mistake && !p.lesson && (!old || old.due <= now)) {
     stats.target = Math.max(450, Math.min(2050, stats.target + (clean ? 16 : -32)));
   }
 }

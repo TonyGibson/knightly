@@ -47,6 +47,8 @@ The 28 guided lines have original explanations for the recommended side. Other l
 
 ## Practice
 
+Choose **Endgames** from home or the practice list for 15 guided scenarios. Select a set to play three positions or choose an individual lesson. Start with pawn promotion, rook and queen mates before trying two bishops or bishop and knight. Hide coaching to test recall. The guided lines accept other immediate mates and safe queen or rook promotions. **Play it out** explores alternatives against Stockfish without scoring the detour. **Back to lesson** restores the position. Endgame lessons count toward the daily goal and appear in review without changing puzzle difficulty. Choose **Endgame puzzles** for positions from real games.
+
 Use **Practice → Daily five** for short sets of real game positions. Each puzzle starts after the opponent’s last move. Play the whole sequence against the supplied replies. The trainer accepts the stored solution and alternative immediate mates. It can show an engine response to a miss. Puzzle difficulty starts near 750 on the Lichess puzzle scale, then adapts to unaided solves and misses. It does not estimate a player rating.
 
 **Your mistakes** reconstructs the position before an inaccuracy, mistake or blunder in the last 20 saved bot games. Stockfish rechecks your alternative. A hint, reveal, skip or mistake marks a position for review. Unaided solves schedule another attempt after 1, 3, 7, 14 and eventually 30 days. Progress is local to this browser.
