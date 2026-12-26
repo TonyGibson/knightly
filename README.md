@@ -8,7 +8,9 @@ Use Node 24 and npm. In this directory run `npm ci` followed by `npm run dev`. O
 
 ## Cloudflare deployment
 
-[Open Knightly](https://knightly.knightly.workers.dev/). Progress is stored per browser and origin. The hosted site starts with its own progress, separate from localhost.
+[Open Knightly](https://knightly.win/). The same Worker serves [www.knightly.win](https://www.knightly.win/) and [the workers.dev address](https://knightly.knightly.workers.dev/). Progress is stored separately for each browser and address. Bookmark one address to keep using the same saved games.
+
+`wrangler.jsonc` declares both custom domains. Cloudflare manages their DNS records and certificates. The zone’s **Always Use HTTPS** setting redirects HTTP requests to the same hostname over HTTPS.
 
 SvelteKit prerenders the trainer into `build/`. Cloudflare serves matching assets directly. Stockfish runs in a browser worker. The browser caches the engine and fingerprinted app assets for a year. When changing the engine, use new filenames for both the JS and WASM files and update `static/_headers` and `src/lib/engine.ts` together.
 

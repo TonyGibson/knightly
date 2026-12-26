@@ -4,6 +4,11 @@
   "main": "./src/diagnostics-worker.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "knightly.win", "custom_domain": true },
+    { "pattern": "www.knightly.win", "custom_domain": true }
+  ],
   "observability": {
     "logs": { "enabled": true, "invocation_logs": false }
   },
