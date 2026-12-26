@@ -6,6 +6,23 @@ A local chess trainer built with SvelteKit 3, Tailwind CSS, chess.js and Stockfi
 
 Use Node 24 and npm. In this directory run `npm ci` followed by `npm run dev`. Open the address printed by Vite.
 
+## Cloudflare deployment
+
+[Open Knightly](https://knightly.knightly.workers.dev/). Progress is stored per browser and origin. The hosted site starts with its own progress, separate from localhost.
+
+SvelteKit prerenders the trainer into `build/`. Cloudflare serves matching assets directly. Stockfish runs in a browser worker. The browser caches the engine and fingerprinted app assets for a year. When changing the engine, use new filenames for both the JS and WASM files and update `static/_headers` and `src/lib/engine.ts` together.
+
+- `npm run preview:cloudflare` builds and runs the app and logging endpoint locally.
+- `npm run deploy:check` builds and validates the upload without publishing.
+- `npx wrangler whoami` checks the current account. Sign in with `npx wrangler login` if needed.
+- `npm run deploy` builds and publishes the Worker and assets. Pushing to GitHub alone does not deploy.
+
+### Diagnostics
+
+Open **Workers & Pages → knightly → Observability → Logs** in Cloudflare or run `npx wrangler tail` to monitor live events. The app samples 1% of page loads for time to mount (`readyMs`, capped at 60 seconds). This is a sample, not a visitor count. It also reports engine failures and timeouts, library and puzzle load failures, storage write failures and uncaught browser errors once per category per page load.
+
+The diagnostics endpoint accepts only predefined events and numeric timings. The app sends no game data, move history, exception text or player identifiers. Automatic invocation logs are disabled. Diagnostic submissions and requests for missing assets invoke the Worker and count toward its quota. Training continues if logging is unavailable.
+
 ## Finding your way around
 
 **Trainer**, **Openings**, **Practice** and **Progress** share one navigation bar. Switching screens keeps the current board, library filters and practice set while the page stays open. Use the moon or sun in the header, or **Settings → Dark mode**, to save a theme in this browser. Board colors are independent.

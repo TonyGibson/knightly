@@ -1,0 +1,140 @@
+.control-tip {
+  position: fixed;
+  inset: auto;
+  z-index: 1000;
+  pointer-events: none;
+  width: max-content;
+  max-width: min(262px, calc(100vw - 20px));
+  overflow: visible;
+  background: #173a31;
+  color: #fff;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.42;
+  text-align: left;
+  border: 0;
+  margin: 0;
+  box-shadow:
+    0 8px 26px #0e2d2330,
+    0 2px 5px #152d2512;
+  border-radius: 12px;
+  animation: reveal-tip 0.13s ease-out;
+}
+.control-tip strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  font-weight: 740;
+  font-size: 14px;
+}
+.control-tip span {
+  display: block;
+  color: #d4e7df;
+  margin-top: 4px;
+  font-weight: 450;
+}
+.control-tip kbd,
+.guide kbd {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid #ffffff52;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  line-height: 18px;
+  padding: 0 6px;
+  background: #ffffff13;
+  text-align: center;
+  white-space: pre;
+}
+.control-tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: var(--tip-anchor);
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -58%) rotate(45deg);
+  background: inherit;
+  border-radius: 2px;
+}
+.control-tip.below::after {
+  top: 0;
+  transform: translate(-50%, -42%) rotate(45deg);
+}
+@keyframes reveal-tip {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+button,
+.move-mark {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.guide {
+  font-size: 14px;
+  color: var(--body-text);
+  line-height: 1.55;
+  padding-right: 4px;
+}
+.guide-intro,
+.guide-row,
+.shortcut {
+  display: flex;
+  gap: 10px;
+}
+.guide-intro {
+  align-items: center;
+  padding: 13px 15px;
+  background: var(--tint);
+  border-radius: 14px;
+  margin-top: 15px;
+  color: var(--primary);
+}
+.guide svg {
+  flex: none;
+  color: var(--primary);
+}
+.guide-row {
+  align-items: baseline;
+  margin: 9px 0;
+}
+.guide-row strong {
+  min-width: 57px;
+  color: var(--ink);
+}
+.guide-row svg {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.guide p + p {
+  margin-top: 10px;
+}
+.shortcut {
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.guide kbd {
+  background: var(--soft);
+  border-color: var(--border);
+}
+.resign,
+.resign:hover:not(:disabled) {
+  background: #ac422e;
+  border-color: #942c20;
+}
+@media (prefers-reduced-motion: reduce) {
+  .control-tip {
+    animation: none;
+  }
+}

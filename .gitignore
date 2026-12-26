@@ -1,0 +1,12 @@
+node_modules
+.svelte-kit
+build
+.DS_Store
+test-results
+playwright-report
+.env
+.env.*
+!.env.example
+.wrangler
+.cloudflare
+.dev.vars*
