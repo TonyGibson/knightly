@@ -49,7 +49,7 @@
   } from '@lucide/svelte';
   import { tip } from '../lib/tooltip';
   import { monitorPage, reportFailure } from '../lib/diagnostics';
-  import { identifyLine } from '../lib/lineInsight';
+  import { identifyLine, purpose } from '../lib/lineInsight';
   import { moveLabel, describeMove } from '../lib/notation';
   import Board from '../lib/Board.svelte';
   import Welcome from '../lib/Welcome.svelte';
@@ -120,7 +120,7 @@
   const picker = new DrillPicker();
   let round = new DrillRound();
   let mixed = $state.raw<Mix>();
-  let missedMove = $state.raw<Move>();
+  let attemptedMove = $state.raw<Move>();
   let estimate = $state.raw<Evaluation>();
   let scoreError = $state(false);
   let book = $state.raw<Line[]>([]),
@@ -316,20 +316,26 @@
   let over = $derived(game.isGameOver());
   let onBook = $derived(match(moves.slice(0, ply), line.moves));
   let expected = $derived(onBook && line.moves[ply] ? asSan(game, line.moves[ply]) : undefined);
-  let departure = $derived(missedMove ? identifyLine(all, moves.slice(0, ply), missedMove) : undefined);
+  let departure = $derived(
+    attemptedMove ? identifyLine(all, moves.slice(0, ply), attemptedMove) : undefined
+  );
+  // A different lesson move is a neutral choice until the engine has assessed it.
+  let mistake = $derived(!!attemptedMove && !!feedback?.bad);
+  let soundAlternative = $derived(!!attemptedMove && !!feedback?.grade && !feedback.bad);
+  let otherOpening = $derived(departure && departure.family !== line.family);
   let replay = $derived.by(() => {
-    if (!feedback?.replay || (!missedMove && !feedback.bad)) return;
+    if (!feedback?.replay || (!attemptedMove && !feedback.bad)) return;
     const m =
-      missedMove ??
+      attemptedMove ??
       (comments[ply] === feedback
         ? timeline[ply - 1]
         : comments[ply - 1] === feedback
           ? timeline[ply - 2]
           : undefined);
-    return m ? buildReplay(m, feedback, missedMove ? expected : undefined) : undefined;
+    return m ? buildReplay(m, feedback, attemptedMove ? expected : undefined) : undefined;
   });
   let previewReply = $derived(
-    missedMove && !attacks && !selection && !showingHint ? replay?.moves[1] : undefined
+    mistake && !attacks && !selection && !showingHint ? replay?.moves[1] : undefined
   );
   let replyFrame = $derived(
     playout?.replay?.moves[1] && saved && ply === saved.ply + 2
@@ -577,7 +583,7 @@
   function clear() {
     branchPreview = undefined;
     question = undefined;
-    missedMove = undefined;
+    attemptedMove = undefined;
     epoch++;
     if (busy) engine.close();
     busy = false;
@@ -657,8 +663,8 @@
   }
 
   function playOut() {
-    if (!guided || !missedMove || !feedback || busy) return;
-    savePosition({ move: missedMove, feedback, replay });
+    if (!guided || !attemptedMove || !feedback || busy) return;
+    savePosition({ move: attemptedMove, feedback, replay });
     panel = undefined;
     mode = 'Play';
     free = true;
@@ -715,7 +721,7 @@
     mixed = s.mixed;
     estimate = undefined;
     saved = undefined;
-    missedMove = s.attempt?.move;
+    attemptedMove = s.attempt?.move;
     feedback = s.attempt?.feedback ?? comments[ply] ?? (ourTurn ? comments[ply - 1] : undefined);
     if (ply === moves.length && !ourTurn && !finished && !over && !completed) reply();
   }
@@ -831,22 +837,20 @@
       target = expected?.san === m.san;
     const known = target || branches.some(([san]) => san === m.san);
     const retry = guided && !target;
-    const retryTitle = m.san + ' · ' + (known ? 'Another book line' : 'Off this line');
+    const retryTitle = m.san + ' · Different line';
     clear();
     const id = epoch;
-    if (guided) {
+    if (guided && target) {
       stats.attempts++;
-      if (target) stats.correct++;
+      stats.correct++;
     }
     if (retry) {
-      if (mode === 'Drill') round.miss(stats.drills, line, side, ply);
-      missedMove = m;
-      moveFeedback(false, true);
+      attemptedMove = m;
       feedback = {
         retry: true,
         book: known,
         title: retryTitle,
-        text: 'Checking the move. Try a different reply from the same position.'
+        text: 'Stockfish is checking your move…'
       };
     } else commit(m);
     busy = true;
@@ -867,13 +871,12 @@
       }
       busy = false;
       if (retry) {
-        feedback = {
-          ...score,
-          retry: true,
-          book: known,
-          title: retryTitle,
-          text: score.text
-        };
+        if (score.bad) {
+          stats.attempts++;
+          if (mode === 'Drill') round.miss(stats.drills, line, side, ply);
+        }
+        moveFeedback(!!m.captured, score.bad);
+        feedback = { ...score, retry: true, book: known, title: retryTitle };
         return;
       }
       estimate = after;
@@ -903,7 +906,7 @@
           title: retryTitle,
           retry: true,
           book: known,
-          text: 'Try another move from the same position. Engine analysis is unavailable.'
+          text: 'This move follows a different line. Stockfish is unavailable, so it won’t be graded.'
         };
       } else if (guided && target) {
         feedback = { title: m.san + ' · Book move', text: reason, book: true };
@@ -970,7 +973,7 @@
     const m = guided ? expected : engineMove;
     if (!m || busy) return;
     if (mode === 'Drill') round.assisted = true;
-    missedMove = undefined;
+    attemptedMove = undefined;
     hint = arrow ? m : undefined;
     feedback = {
       title: arrow ? 'Play ' + m.san : 'Hint',
@@ -1285,8 +1288,12 @@
         </button>
       {:else if selection}
         <span class={['selection', { warning: selectionWarning }]} role="status">{selection}</span>
-      {:else if missedMove}
+      {:else if mistake}
         <span class="turn try-again" role="status"><RotateCcw size={15} />Try again</span>
+      {:else if soundAlternative}
+        <span class="turn" role="status">{feedback?.grade}</span>
+      {:else if attemptedMove}
+        <span class="turn pending" role="status">{busy ? 'Checking…' : 'Ungraded'}</span>
       {:else if attacks}
         <div class="legend"><b>●</b> Threats <em>●</em> Attacks</div>
       {:else if over || finished || completed}
@@ -1407,7 +1414,7 @@
           {hint}
           {hintSquare}
           {marker}
-          {missedMove}
+          missedMove={mistake ? attemptedMove : undefined}
           diagram={previewMove
             ? [{ from: previewMove.from, to: previewMove.to, color: replyColor }]
             : previewReply
@@ -1467,7 +1474,7 @@
             onclick={back}
             {@attach tip([
               'Return to the original position',
-              'Retry the move you missed. This practice game is discarded.',
+              'Return to the position before your move. This practice game is discarded.',
               'Esc'
             ])}
           >
@@ -1494,15 +1501,17 @@
             'coach',
             {
               caution: feedback?.bad,
-              retry: !!missedMove,
-              alternate: !!feedback?.grade && !feedback.bad,
+              departure: !!attemptedMove,
+              retry: mistake,
+              alternate: soundAlternative,
+              pending: !!attemptedMove && !feedback?.grade,
               clue: !!hintSquare,
               reviewing
             }
           ]}
           aria-live="polite"
         >
-          {#if !missedMove}<img src="/coach.svg" alt="" />{/if}
+          {#if !attemptedMove}<img src="/coach.svg" alt="" />{/if}
           <div>
             <div class="feedback-heading">
               <h3 class={{ warn: feedback?.bad }}>
@@ -1511,16 +1520,19 @@
                 {:else if completed}{over ? endText() : 'Line complete!'}
                 {:else if over}{endText()}
                 {:else if finished}Game ended
-                {:else if missedMove}
-                  {#key missedMove}
-                    <span class="retry-icon">
-                      {#if feedback?.grade && !feedback.bad}<GitBranch size={15} />{:else}<X
-                          size={16}
-                          strokeWidth={3.2}
-                        />{/if}
-                    </span>
-                  {/key}
-                  Try again · {missedMove.san}
+                {:else if attemptedMove}
+                  {#if mistake}
+                    {#key attemptedMove}
+                      <span class="retry-icon"><X size={16} strokeWidth={3.2} /></span>
+                    {/key}
+                    Try again · {attemptedMove.san}
+                  {:else if busy}
+                    Checking {attemptedMove.san}…
+                  {:else}
+                    <GitBranch size={17} />{attemptedMove.san} · {otherOpening
+                      ? 'Different opening'
+                      : 'Different line'}
+                  {/if}
                 {:else if feedback}{feedback.title}
                 {:else if busy}Thinking…
                 {:else if !ourTurn}Reviewing the position
@@ -1541,12 +1553,12 @@
                     <CirclePlay size={16} />Watch {replay.moves[1]?.san ?? 'move'}
                   </button>
                 {/if}
-                {#if missedMove && !busy}
+                {#if attemptedMove && !busy}
                   <button
                     class="play-out"
                     onclick={playOut}
                     {@attach tip([
-                      'Play out ' + missedMove.san,
+                      'Play out ' + attemptedMove.san,
                       'Continue against Stockfish, then come back to this position. These moves won’t affect your stats.'
                     ])}
                   >
@@ -1570,7 +1582,7 @@
                       size={14}
                       fill="currentColor"
                     />{/if}
-                  {missedMove
+                  {attemptedMove
                     ? 'Stockfish · '
                     : (completed || over) && feedback.played
                       ? feedback.played + ' · '
@@ -1580,24 +1592,30 @@
               </button>
             {/if}
             <p>
-              {#if missedMove}
-                {#if feedback?.grade}
-                  {#if departure}
-                    <strong>{departure.title}.</strong> {departure.idea}
-                  {:else if !feedback.bad}{missedMove.san} is a good move, but it’s outside this {mode ===
-                    'Drill'
-                      ? 'drill'
-                      : 'lesson'}.
-                  {:else}{feedback.consequence || feedback.text}{/if}
-                  {#if mode === 'Learn' && expected}
-                    {#if departure}
-                      {#if moves[0] === 'e4' && ply === 1 && expected.san === 'c6'}
-                        The <strong>Caro-Kann</strong> starts with <strong>c6</strong> so a pawn can recapture
-                        on d5.
-                      {:else}<strong>This line uses {expected.san}.</strong> {note}{/if}
-                    {:else}<strong>This line uses {expected.san}.</strong> {note}{/if}
-                  {:else}<strong>Try another move for {colorName(side)}.</strong>{/if}
+              {#if attemptedMove}
+                {#if feedback?.bad}
+                  {#if departure}<strong>{departure.title}.</strong>{/if}
+                  {feedback.consequence || feedback.text}
+                {:else if soundAlternative}
+                  {#if departure}<strong>{departure.title}.</strong> {departure.idea}
+                  {:else}{purpose(attemptedMove)}{/if}
                 {:else}{feedback?.text}{/if}
+                {#if !busy}
+                  <span class="lesson-plan">
+                    {#if mode === 'Learn' && expected}
+                      {#if otherOpening}
+                        <strong>{line.family} · Play {expected.san}.</strong>
+                      {:else}
+                        <strong>This line uses {expected.san}.</strong>
+                      {/if}
+                      {note}
+                    {:else if mistake}
+                      <strong>Try another move for {colorName(side)}.</strong>
+                    {:else}
+                      Find the move in {mixing ? 'your mix' : 'this drill'} from the same position.
+                    {/if}
+                  </span>
+                {/if}
               {:else if archive}{reviewText}
                 {feedback?.text ?? 'Step through the game or try another move on the board.'}
               {:else if reviewing}{reviewText}
@@ -1659,16 +1677,21 @@
           {#if !archive && !reviewing && !finished && !completed && !over && ourTurn}
             <button
               class="secondary quick-undo"
-              aria-label={missedMove ? 'Retry this position' : 'Undo move'}
-              disabled={busy || (!missedMove && undoDisabled)}
+              aria-label={mistake
+                ? 'Retry this position'
+                : attemptedMove
+                  ? 'Resume training'
+                  : 'Undo move'}
+              disabled={busy || (!attemptedMove && undoDisabled)}
               onclick={() => {
-                if (missedMove) {
+                if (attemptedMove) {
                   clear();
                   revealBoard();
                 } else undo();
               }}
             >
-              <Undo2 size={17} />{missedMove ? 'Retry' : 'Undo'}
+              {#if attemptedMove && !mistake}<BookOpen size={17} />Resume
+              {:else}<Undo2 size={17} />{mistake ? 'Retry' : 'Undo'}{/if}
             </button>
           {/if}
           {#if archive}
@@ -1696,7 +1719,7 @@
                 Back to latest <ChevronLast />
               </button>
             {:else}
-              <button class="primary" onclick={back}>Retry original move <CornerUpLeft /></button>
+              <button class="primary" onclick={back}>Back to position <CornerUpLeft /></button>
             {/if}
           {:else if reviewing}
             <button
@@ -2100,7 +2123,7 @@
     <Reflection
       {bottom}
       {question}
-      lesson={missedMove ? expected : undefined}
+      lesson={attemptedMove ? expected : undefined}
       done={finishQuestion}
       canUndo={mode === 'Play' || mode === 'Explore'}
     />
@@ -2174,7 +2197,7 @@
         <MoveReplay
           {bottom}
           {replay}
-          playOut={missedMove ? playOut : undefined}
+          playOut={attemptedMove ? playOut : undefined}
           close={() => (panel = undefined)}
           onCompare={() => {
             if (mode === 'Drill') round.assisted = true;
@@ -2193,7 +2216,7 @@
           notation={guided && expected ? line.moves.slice(ply, ply + 4) : (estimate?.pv ?? [])}
           lesson={guided && !!expected}
           explanation={guided ? note : ''}
-          attempt={missedMove}
+          attempt={attemptedMove}
           consequence={feedback?.consequence}
           score={advantage +
             (estimate && !estimate.mate && !over ? ' · ' + formatEval(estimate, game) : '')}
@@ -2249,8 +2272,8 @@
         <p>
           Choose an opening and use <b>Mix lines</b> to shuffle variations. As White, you see the
           variation from move one. As Black, you see its name as soon as the moves identify it. Any
-          continuation in your set counts. A red × marks a move outside the set. Stockfish rates its
-          strength separately. Select
+          continuation in your set counts. A good move outside the set leaves your score unchanged. A red
+          × flags an inaccuracy, mistake or blunder outside the line. Select
           <b>Progress</b> to revisit your missed lines.
         </p>
         <h4>Read the moves</h4>
@@ -2292,7 +2315,7 @@
                 knight and attack the queen. Black may have to spend another turn moving it.{/if}
             </p>
             {#if replay}<button class="watch mt-3" onclick={() => (panel = 'Move replay')}>
-                <CirclePlay size={16} />Watch {missedMove?.san}
+                <CirclePlay size={16} />Watch {attemptedMove?.san}
                 {replay.moves[1]?.san ?? ''}
               </button>{/if}
             <h4>Your training line</h4>
@@ -2307,7 +2330,9 @@
           {#if feedback.text}<p>{feedback.text}</p>{/if}
           <p>
             The two scores show the position before and after your move.
-            {#if feedback.retry}The board is still on the original position so you can try again.
+            {#if soundAlternative}This move is sound. It leads away from the training line, so your
+              position and score stay the same.
+            {:else if feedback.retry}The board is still on the original position so you can try again.
             {:else}The board score follows the current position, including your opponent’s reply.{/if}
           </p>
         {/if}

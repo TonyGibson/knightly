@@ -58,7 +58,7 @@ const italian = 'Italian Game',
 const italianStart = [
   'Open the center and free your bishop and queen.',
   'Develop the knight with an attack on e5.',
-  'Bring your bishop to c4. It looks straight at f7, the pawn next to Black’s king.'
+  'Your bishop can target f7 from c4 and clear the way to castle. That leaves c3 free for your pawn to support d4.'
 ];
 const londonStart = [
   'Put a pawn in the center. It controls e5 and c5.',

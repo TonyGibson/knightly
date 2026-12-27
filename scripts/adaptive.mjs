@@ -45,12 +45,13 @@ try {
   await ready();
   const response = await page.locator('[data-ply="5"]').innerText();
   for (let n = 0; n < 2; n++) {
-    await move('a7', 'a6');
-    await expect(square('a6').locator('.retry-square')).toBeVisible();
+    // The bishop on c1 can take the queen on g5 in all three variations.
+    await move('d8', 'g5');
+    await expect(square('g5').locator('.retry-square')).toBeVisible();
     await expect(page.locator('.try-again')).toHaveText('Try again');
     await expect(coach).toContainText('Try again');
     await expect(coach.locator('.grade')).toContainText('→');
-    await expect(square('a7')).toHaveAttribute('aria-label', 'a7 black pawn');
+    await expect(square('d8')).toHaveAttribute('aria-label', 'd8 black queen');
   }
   await expect(page.locator('.history .current')).toHaveCSS('box-shadow', 'none');
   await click('Progress');
@@ -142,7 +143,8 @@ try {
   await expect(page.locator('.hero')).toContainText('Mixed variations');
   await move('d7', 'd5');
   await ready();
-  await expect(square('d5').locator('.retry-square')).toBeVisible();
+  await expect(coach).toHaveClass(/alternate/);
+  await expect(square('d5').locator('.retry-square')).toHaveCount(0);
   await page.screenshot({ path: '/tmp/knwrongmobile.png', fullPage: true });
   await move('g8', 'f6');
   await ready();

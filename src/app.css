@@ -1600,15 +1600,49 @@ dialog .sheet {
 .coach.clue h3 {
   color: var(--blue-text);
 }
-.coach.retry.alternate {
-  background: var(--warning-bg);
-  border-color: var(--warning-border);
+.coach.pending,
+.turn.pending {
+  background: var(--soft);
+  color: var(--muted);
 }
-.coach.retry.alternate h3 {
-  color: var(--warning) !important;
+.coach.pending h3 {
+  color: var(--muted);
 }
-.coach.retry.alternate .retry-icon {
-  background: #ac6f22;
+.lesson-plan {
+  display: block;
+  margin-top: 6px;
+}
+/* Keep the two plans together, with optional replay actions after the explanation. */
+.coach.alternate > div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.coach.alternate .feedback-heading {
+  display: contents;
+}
+.coach.alternate .feedback-options:not(:empty) {
+  order: 1;
+  margin-top: 9px;
+  width: 100%;
+}
+.coach.alternate .feedback-options button {
+  flex: 1;
+  min-height: 34px;
+}
+@media (min-width: 961px) {
+  .coach.alternate {
+    max-height: clamp(192px, 31dvh, 280px);
+    padding-block: 10px;
+  }
+  .coach.alternate p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+.coach.alternate .lesson-plan strong {
+  color: var(--primary);
 }
 @media (prefers-reduced-motion: reduce) {
   button {
@@ -1701,7 +1735,7 @@ dialog .sheet {
 .playout-bar .link {
   font-size: inherit;
 }
-.coach.retry h3,
+.coach.departure h3,
 .feedback-options {
   display: flex;
   gap: 6px;
@@ -1714,7 +1748,7 @@ dialog .sheet {
   padding: 6px 8px;
   font-size: 12px;
 }
-.coach.retry {
+.coach.departure {
   container-type: inline-size;
 }
 @container (max-width: 338px) {

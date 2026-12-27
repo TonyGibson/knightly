@@ -37,12 +37,16 @@ try {
   await expect(cards.last()).not.toContainText('Last miss');
   await shot('progress');
   await click('Drill', cards.first());
+  const prior = await stats();
   await play('d2', 'd4');
+  await expect(page.locator('.coach.alternate')).toContainText('Different');
+  await expect(page.locator('.coach')).not.toContainText(/\be4\b/);
+  expect(await stats()).toEqual(prior);
   await click('Play it out');
   await ready();
   await expect(page.locator('[data-ply="1"]')).toContainText('d4');
   await click('Back to drill');
-  await expect(page.locator('.coach')).toContainText('Try again');
+  await expect(page.locator('.coach.alternate')).toContainText('Different');
   await expect(page.locator('[data-square=d2]')).toHaveAttribute('aria-label', /white pawn/);
   await click('Openings');
   const bar = page.locator('.collections');

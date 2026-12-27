@@ -57,6 +57,9 @@ import { buildReplay, replayFrame } from '../src/lib/replay.ts';
 test('off-line attempts are identified at the actual named move, without predicting a variation', () => {
   const all = [...lessons, ...parseBook(readFileSync('static/openings.tsv', 'utf8'))];
   const branch = (sequence, san) => identifyLine(all, sequence, position(sequence).move(san));
+  const knights = branch(['e4', 'e5', 'Nf3', 'Nc6'], 'Nc3');
+  assert.equal(knights.family, 'Three Knights Opening');
+  assert.match(knights.idea, /protects the e4 pawn and controls d5/);
   const scan = branch(['e4'], 'd5');
   assert.equal(scan.title, 'Scandinavian Defense');
   assert.equal(scan.order, '1. e4 d5');

@@ -24,7 +24,11 @@ try {
   await expect(quiz).toContainText('Why was Qxd5 inaccurate?');
   await expect(quiz.locator('.options button')).toHaveCount(3);
   await shot('question');
-  await quiz.locator('.options button').filter({ hasText: 'It attacks my queen on d5.' }).click();
+  // Stockfish can prefer developing Nf3 to immediately chasing the queen.
+  const replyFact = (await quiz.locator('.explain > p').innerText()).includes('can play Nf3')
+    ? 'The knight guards the pawn on d4.'
+    : 'It attacks my queen on d5.';
+  await quiz.locator('.options button').filter({ hasText: replyFact }).click();
   await expect(quiz).toContainText('You spotted it!');
   await expect(quiz.locator('.reason')).toBeVisible();
   await shot('answered');

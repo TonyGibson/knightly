@@ -53,7 +53,7 @@ try {
   await click('Play on');
   await ready();
   await click('Progress');
-  await expect(page.locator('.stats')).toContainText('86%');
+  await expect(page.locator('.stats')).toContainText('100%');
   await click('Resume');
   await ready();
   await click('Openings');

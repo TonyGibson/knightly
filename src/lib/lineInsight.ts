@@ -23,11 +23,12 @@ const ideas: Record<string, string> = {
   'd4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4':
     'White builds a broad pawn center. Black needs to challenge it before White finishes developing.',
   'e4 e5 Nf3 Nc6 Bc4': 'The bishop aims at f7, a pawn defended only by the king.',
+  'e4 e5 Nf3 Nc6 Nc3': 'Your knight protects the e4 pawn and controls d5.',
   'e4 e5 Nf3 Nc6 Bb5': 'White puts pressure on the knight that defends e5.',
   c4: 'White controls d5 from the side and can choose how to place the central pawns later.'
 };
 
-function purpose(move: Move) {
+export function purpose(move: Move) {
   const side = move.color === 'w' ? 'White' : 'Black';
   if (move.san.endsWith('#')) return side + ' delivers checkmate.';
   if (move.san.endsWith('+')) return 'The check forces an immediate reply.';
@@ -81,5 +82,5 @@ export function identifyLine(all: Line[], prefix: string[], move: Move) {
   const title = match.title === 'Starting position' ? match.family : match.family + ' · ' + match.title;
   const idea = ideas[played.join(' ')] ?? purpose(move);
   const order = played.map((m, i) => (i % 2 ? m : i / 2 + 1 + '. ' + m)).join(' ');
-  return { title, code: match.code, idea, order };
+  return { family: match.family, title, code: match.code, idea, order };
 }

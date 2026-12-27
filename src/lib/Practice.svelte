@@ -24,6 +24,7 @@
   import Board from './Board.svelte';
   import { Engine, asMove, review, type Evaluation } from './engine';
   import { names } from './book';
+  import { purpose } from './lineInsight';
   import { describeMove } from './notation';
   import {
     boardAt,
@@ -150,7 +151,7 @@
   let busy = $state(false);
   let error = $state(false);
   let assisted = $state(false);
-  let failed = $state.raw<Move>();
+  let attempt = $state.raw<{ move: Move; bad: boolean }>();
   let hint = $state.raw<Move>();
   let pieceHint = $state(false);
   let detail = $state('');
@@ -186,7 +187,7 @@
     error = false;
     result = undefined;
     baseline = undefined;
-    failed = undefined;
+    attempt = undefined;
     hint = undefined;
     pieceHint = false;
     expected = undefined;
@@ -245,7 +246,7 @@
       baseline,
       result,
       assisted,
-      failed,
+      attempt,
       hint,
       pieceHint,
       detail
@@ -302,7 +303,7 @@
         baseline,
         result,
         assisted,
-        failed,
+        attempt,
         hint,
         pieceHint,
         detail
@@ -337,9 +338,9 @@
       puzzleBoard.scrollIntoView({ block: 'nearest' });
   }
   function undoStep() {
-    if (busy || result || !item || (!failed && ply === firstPly)) return;
+    if (busy || result || !item || (!attempt && ply === firstPly)) return;
     // An incorrect attempt is already rolled back. Preserve the previous correct move.
-    if (!failed) ply -= 2;
+    if (!attempt) ply -= 2;
     setBranch();
     selection = '';
     if (!item.mistake) expected = asMove(board, item.moves[ply]);
@@ -355,7 +356,7 @@
     }
     revealBoard();
     mark();
-    failed = undefined;
+    attempt = undefined;
     pieceHint = !reveal;
     hint = reveal ? expected : undefined;
     detail = reveal
@@ -383,11 +384,11 @@
     error = false;
     hint = undefined;
     pieceHint = false;
-    failed = undefined;
+    attempt = undefined;
     detail = '';
   }
   function explore() {
-    const move = failed;
+    const move = attempt?.move;
     setBranch([]);
     if (move) void playBranch(move);
   }
@@ -418,17 +419,42 @@
     busy = true;
     hint = undefined;
     pieceHint = false;
-    failed = undefined;
+    attempt = undefined;
     detail = '';
     let accepted = m.lan === expected.lan || (lesson ? reachesGoal(m) : m.san.endsWith('#'));
-    if (lesson && !accepted) {
-      const after = new Chess(m.after);
-      const capture = after.moves({ verbose: true }).find((reply) => reply.captured);
-      detail =
-        explainEnding(after) ||
-        (capture
-          ? 'The king can capture your ' + names[capture.captured!] + ' on ' + capture.to + '.'
-          : 'This is a different move from the guided example. Try it against Stockfish or follow the lesson.');
+    // A stored continuation can only advance from its own position. Check
+    // alternatives separately before recording a miss or sounding a warning.
+    let bad = false;
+    if (!accepted && !baseline) {
+      const next = new Chess(m.after);
+      const capture = lesson && next.moves({ verbose: true }).find((reply) => reply.captured);
+      if (next.isDraw()) {
+        bad = true;
+        detail = lesson ? explainEnding(next) : 'That ends the game in a draw. Look for a win.';
+      } else if (capture) {
+        bad = true;
+        detail = 'The king can capture your ' + names[capture.captured!] + ' on ' + capture.to + '.';
+      } else if (!lesson && item.themes.includes('mateIn1')) {
+        bad = true;
+        detail = 'Your opponent still has a legal reply. Find a check that ends the game here.';
+      } else {
+        try {
+          const [before] = await engine.search(m.before);
+          if (id !== token) return;
+          const [after] = await engine.search(m.after);
+          if (id !== token) return;
+          const score = review(m, before, after);
+          bad = !!score.bad;
+          detail = bad ? score.consequence || score.text : score.grade + '. ' + purpose(m);
+        } catch {
+          if (id !== token) return;
+          detail = 'Stockfish is unavailable, so this move won’t be graded.';
+        }
+        if (!bad)
+          detail += lesson
+            ? ' Follow the lesson from the same position or play out your idea.'
+            : ' Find the puzzle continuation from the same position.';
+      }
     }
     if (baseline) {
       try {
@@ -436,6 +462,7 @@
         if (id !== token) return;
         const score = review(m, baseline, after);
         accepted = accepted || !score.bad;
+        bad = !accepted;
         if (!accepted && ask) question = questionFor(m, { ...score, retry: true }, baseline, after);
         detail = accepted
           ? 'In the game you played ' + item.mistake + '. ' + score.text
@@ -449,33 +476,10 @@
       }
     }
     if (!accepted) {
-      mark();
-      failed = m;
+      if (bad) mark();
+      attempt = { move: m, bad };
       busy = false;
-      sound(false, true);
-      if (!detail) {
-        const next = new Chess(m.after);
-        detail = next.isDraw()
-          ? 'That ends the game in a draw. Look for a win.'
-          : 'Check what your opponent can do after ' + m.san + '. Try a different move.';
-        if (!next.isGameOver()) {
-          try {
-            const [reply] = await engine.search(m.after, 9);
-            const response = asMove(next, reply.pv[0]);
-            if (token === id && failed === m && response)
-              detail =
-                'One possible reply to ' +
-                m.san +
-                ' is ' +
-                response.san +
-                '. ' +
-                describeMove(response) +
-                ' Try again.';
-          } catch {
-            /* The stored solution still works without analysis. */
-          }
-        }
-      }
+      sound(!!m.captured, bad);
       return;
     }
     sound(!!m.captured);
@@ -607,7 +611,7 @@
                 {coords}
                 {dots}
                 {play}
-                missedMove={failed}
+                missedMove={attempt?.bad ? attempt.move : undefined}
                 {hint}
                 hintSquare={pieceHint ? expected?.from : undefined}
                 {attacks}
@@ -694,8 +698,8 @@
                       ? 'Analysis unavailable'
                       : result
                         ? result.san + (result.san.endsWith('#') ? ' · Checkmate' : ' · Solved')
-                        : failed
-                          ? (lesson ? 'You tried ' : 'Try again · ') + failed.san
+                        : attempt
+                          ? (attempt.bad ? 'Try again · ' : 'Different line · ') + attempt.move.san
                           : busy
                             ? 'Thinking…'
                             : prompt}
@@ -712,7 +716,7 @@
                     </div>{:else if !item.mistake}
                     <p class="moves">{logMoves.join(' ')}{result ? ' ' + result.san : ''}</p>
                   {/if}
-                  <div class={['explanation', { miss: !!failed }]} aria-live="polite">
+                  <div class={['explanation', { miss: attempt?.bad }]} aria-live="polite">
                     <img src="/coach.svg" alt="" />
                     <div>
                       {#if result}<strong>
@@ -751,11 +755,15 @@
                       <div class="flex gap-2 move-controls">
                         <button
                           class="secondary quick-undo"
-                          aria-label={failed ? 'Retry this position' : 'Undo move'}
-                          disabled={busy || (!failed && ply === firstPly)}
+                          aria-label={attempt?.bad
+                            ? 'Retry this position'
+                            : attempt
+                              ? 'Resume training'
+                              : 'Undo move'}
+                          disabled={busy || (!attempt && ply === firstPly)}
                           onclick={undoStep}
                         >
-                          <Undo2 size={17} />{failed ? 'Retry' : 'Undo'}
+                          <Undo2 size={17} />{attempt?.bad ? 'Retry' : attempt ? 'Resume' : 'Undo'}
                         </button>
                         <button
                           class="secondary flex-1"
@@ -777,7 +785,7 @@
                     {/if}
                     {#if lesson}
                       <button class="secondary" disabled={busy} onclick={explore}>
-                        {failed ? 'Play out ' + failed.san : 'Play it out'} against Stockfish
+                        {attempt ? 'Play out ' + attempt.move.san : 'Play it out'} against Stockfish
                       </button>
                     {/if}
                     <button class="link" disabled={busy} onclick={next}>

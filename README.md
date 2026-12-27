@@ -43,13 +43,13 @@ The Trainer’s practice list lets you search openings, switch lines, review mis
 6. Use the crosshair above the board to show attacks. Red marks the top player’s attacks, green the bottom player’s. Dots show control of empty squares. Select a piece to narrow the display. Coverage includes pinned attackers and does not guarantee a legal or safe capture.
 7. Choose a line in **Openings** by name, ECO code or SAN sequence such as `1. e4 c6 2. d4 d5`. In a lesson, click the color next to the player to change your training side. Flipping the board only changes your view.
 
-The 28 guided lines have original explanations for the recommended side. Other lines get automatic tips based on the board. Some named lines are short or intentionally dubious. Recognition uses exact move order, so transpositions may have different names. Book accuracy counts correct moves divided by attempts in Learn and Drill, including moves made with hints. A line finish counts reaching its end, including from a lesson checkpoint. The streak counts days the app was opened. Progress and settings use this browser’s local storage.
+The 28 guided lines have original explanations for the recommended side. Other lines get automatic tips based on the board. Some named lines are short or intentionally dubious. Recognition uses exact move order, so transpositions may have different names. Book accuracy counts matching moves, including hinted moves, divided by matching moves plus engine-flagged misses in Learn and Drill. Sound alternatives and ungraded departures leave that score unchanged. A line finish counts reaching its end, including from a lesson checkpoint. The streak counts days the app was opened. Progress and settings use this browser’s local storage.
 
 ## Practice
 
 Choose **Endgames** from home or the practice list for 15 guided scenarios. Select a set to play three positions or choose an individual lesson. Start with pawn promotion, rook and queen mates before trying two bishops or bishop and knight. Hide coaching to test recall. The guided lines accept other immediate mates and safe queen or rook promotions. **Play it out** explores alternatives against Stockfish without scoring the detour. **Back to lesson** restores the position. Endgame lessons count toward the daily goal and appear in review without changing puzzle difficulty. Choose **Endgame puzzles** for positions from real games.
 
-Use **Practice → Daily five** for short sets of real game positions. Each puzzle starts after the opponent’s last move. Play the whole sequence against the supplied replies. The trainer accepts the stored solution and alternative immediate mates. It can show an engine response to a miss. Puzzle difficulty starts near 750 on the Lichess puzzle scale, then adapts to unaided solves and misses. It does not estimate a player rating.
+Use **Practice → Daily five** for short sets of real game positions. Each puzzle starts after the opponent’s last move. Play the whole sequence against the supplied replies. The trainer accepts the stored solution and alternative immediate mates. Other sound moves can be explored without a miss, but you still need to meet the puzzle goal or follow its solution to finish. Puzzle difficulty starts near 750 on the Lichess puzzle scale, then adapts to unaided solves and misses. It does not estimate a player rating.
 
 **Your mistakes** reconstructs the position before an inaccuracy, mistake or blunder in the last 20 saved bot games. Stockfish rechecks your alternative. A hint, reveal, skip or mistake marks a position for review. Unaided solves schedule another attempt after 1, 3, 7, 14 and eventually 30 days. Progress is local to this browser.
 
@@ -57,7 +57,7 @@ Use **Practice → Daily five** for short sets of real game positions. Each puzz
 
 ## Mixed practice
 
-Any move that continues a line in your mix is accepted. A red × on the destination and a short sound flag a move outside the set. The board stays in place for another try. Stockfish grades the move independently, so a strong move can still be outside your drill.
+Any move that continues a line in your mix is accepted. For other moves the board stays in place while Stockfish checks your idea. A good alternative keeps your score and review queue unchanged. A red × and an error sound flag an inaccuracy, mistake or blunder. You can watch a reply or play out the move before returning to the drill.
 
 **Progress → Prioritize missed variations** is on by default. Misses in Drill raise the priority for that line and color, counting each decision once per round. Higher-priority lines appear earlier, with extra reviews between fresh lines for repeated misses or large sets. A clean, unassisted finish from the start lowers priority. Turn the option off to shuffle evenly while retaining your records.
 
@@ -73,9 +73,9 @@ On phones and tablets, **Undo** takes back your move and the reply. In Explore i
 
 **Hint** (H) highlights just the piece in blue. **Show move** adds the destination and arrow. Open **Explain position** (I) to compare the last move with the position before it. Select a square to see its attackers and defenders. **What it covers** shows the selected piece’s targets and marks the empty squares it controls. **Plan** previews up to four half-moves from the lesson or engine without playing them. Opening the plan counts as help during a drill.
 
-**Ask me about inaccurate moves** is on by default in Settings. After a move gets an inaccuracy, mistake or blunder grade, the trainer pauses for a question about a concrete effect of the engine’s reply or suggested alternative. Choose an answer or **Show explanation**, then switch between the original move, reply and alternative. The question highlights one feature of the position. A deeper engine search may prefer another line. An off-line move that earns a good grade just prompts a retry.
+**Ask me about inaccurate moves** is on by default in Settings. After a move gets an inaccuracy, mistake or blunder grade, the trainer pauses for a question about a concrete effect of the engine’s reply or suggested alternative. Choose an answer or **Show explanation**, then switch between the original move, reply and alternative. The question highlights one feature of the position. A deeper engine search may prefer another line. For a good alternative, Learn explains the two plans. Drill keeps the next move hidden until you ask for help.
 
-When an attempted move identifies a different opening, the coach names it and explains the idea. For example, 1. e4 d5 enters the Scandinavian Defense. Use **Watch** when available to preview the opponent’s reply on a separate board, then compare with the lesson move or engine suggestion. The preview leaves your current position intact.
+When a move identifies a different opening, the coach names it. After 1. e4 e5 2. Nf3 Nc6, the Italian Game lesson explains how 3. Nc3 protects e4 while 3. Bc4 targets f7 and leaves c3 free for a pawn. Use **Watch** when available to preview the opponent’s reply on a separate board, then compare with the lesson move or engine suggestion. The preview leaves your current position intact.
 
 **Progress → Review** opens a bot game at the first flagged move. Use **Retry this move** to practice from the position before the mistake. You can try it as often as you like without changing the saved game.
 
