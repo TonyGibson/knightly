@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import { Chess } from 'chess.js';
   import { ChevronRight, Puzzle } from '@lucide/svelte';
   import MiniBoard from './MiniBoard.svelte';
@@ -21,8 +22,8 @@
 </script>
 
 <div class="intro">
-  <h2>Endgames</h2>
-  <p>Learn the finish one move at a time, then play it out against Stockfish.</p>
+  <h2>{t('Endgames')}</h2>
+  <p>{t('Learn the finish one move at a time, then play it out against Stockfish.')}</p>
 </div>
 <div class="sets">
   {#each endings as set}
@@ -35,7 +36,7 @@
           <small>
             {resume(set.name) ? 'Resume · ' : ''}{clean} of {set.positions.length} without hints
           </small>
-          <strong>{set.name}</strong>{set.plan}
+          <strong>{t(set.name)}</strong>{t(set.plan)}
         </span><ChevronRight size={17} />
       </button>
       <div class="scenarios">
@@ -43,7 +44,7 @@
           <button onclick={() => open(set, i)}>
             <b class={{ done: stats.log[p.id]?.streak > 0 }}>
               {stats.log[p.id]?.streak > 0 ? '✓' : i + 1}
-            </b>{p.lesson?.title}<ChevronRight size={14} />
+            </b>{t(p.lesson?.title ?? '')}<ChevronRight size={14} />
           </button>
         {/each}
       </div>
@@ -53,13 +54,15 @@
     <button class="start" onclick={puzzles} disabled={!count}>
       <span class="icon-box"><Puzzle size={34} /></span>
       <span>
-        <small>{count} positions</small><strong>Endgame puzzles</strong>Test yourself in five positions
-        from real games.
+        <small>{count} positions</small><strong>{t('Endgame puzzles')}</strong>{t(
+          'Test yourself in five positions from real games.'
+        )}
       </span><ChevronRight size={17} />
     </button>
     <p>
-      A lone bishop or knight with your king can’t mate a bare king. With both pieces, aim for a corner
-      the bishop can reach.
+      {t(
+        'A lone bishop or knight with your king can’t mate a bare king. With both pieces, aim for a corner the bishop can reach.'
+      )}
     </p>
   </article>
 </div>

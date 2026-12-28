@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import type { Color } from 'chess.js';
   import { BookOpen, CheckCircle2, ChevronRight, Target } from '@lucide/svelte';
   import type { Line } from './book';
@@ -94,7 +95,7 @@
   <PositionPreview moves={line.moves} {side} startAt={review?.lastMissPly ?? previewAt}>
     <div class="meta">
       <i class={{ black: side === 'b' }}></i>
-      {side === 'w' ? 'White' : 'Black'} · {subtitle}
+      {t(side === 'w' ? 'White' : 'Black')} · {subtitle}
     </div>
     <h3>
       {#if familyInfo}
@@ -107,12 +108,12 @@
         </button>
       {:else}{title}{/if}
     </h3>
-    {#if goal}<p>{goal}</p>{/if}
+    {#if goal}<p>{t(goal)}</p>{/if}
     {#if review}
       <div class="details misses">
         <span class="miss-count">{review.misses} {review.misses === 1 ? 'miss' : 'misses'}</span>
         {#if review.lastMissPly !== undefined}
-          <span>Last miss on move {Math.floor(review.lastMissPly / 2) + 1}</span>
+          <span>{t('Last miss on move')} {Math.floor(review.lastMissPly / 2) + 1}</span>
         {/if}
       </div>
     {:else if familyInfo || completed}
@@ -138,14 +139,14 @@
       onclick={() => choose(line, side, false)}
       {@attach tip(['Learn this line', 'Practice with coaching after each move.'])}
     >
-      <BookOpen size={16} />Learn
+      <BookOpen size={16} />{t('Learn')}
     </button>
     <button
       class="secondary"
       onclick={() => choose(line, side, true)}
       {@attach tip(['Drill this line', 'Play from memory, with hints if needed.'])}
     >
-      <Target size={16} />Drill
+      <Target size={16} />{t('Drill')}
     </button>
   </div>
 </article>

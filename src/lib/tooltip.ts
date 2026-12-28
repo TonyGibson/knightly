@@ -1,3 +1,5 @@
+import { t } from './i18n.svelte';
+
 // Keep help in the top layer so it can escape the board, scroll panes and dialogs.
 type Tip = [heading: string, detail?: string, shortcut?: string];
 let current: (() => void) | undefined;
@@ -28,7 +30,7 @@ export function tip(content: Tip) {
       if (!box) return;
       const [heading, detail, shortcut] = content;
       const label = document.createElement('strong');
-      label.textContent = heading;
+      label.textContent = t(heading);
       box.replaceChildren(label);
       if (shortcut) {
         const key = document.createElement('kbd');
@@ -37,7 +39,7 @@ export function tip(content: Tip) {
       }
       if (detail) {
         const body = document.createElement('span');
-        body.textContent = detail;
+        body.textContent = t(detail);
         box.append(body);
       }
       const rect = node.getBoundingClientRect();

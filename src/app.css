@@ -1714,7 +1714,7 @@ dialog .sheet {
   justify-content: space-between;
   flex-wrap: wrap;
 }
-.coach:has(.watch, .play-out) > div {
+.coach:has(.feedback-options:not(:empty)) > div {
   flex: 1;
   min-width: 0;
 }
@@ -2323,5 +2323,65 @@ nav button.active:hover {
   }
   .lesson .modes button svg {
     display: none;
+  }
+}
+
+/* Keep file order and notation independent of the reading direction. */
+.board,
+.mini,
+.history,
+.board-wrap,
+.transport,
+.moves,
+.grade {
+  direction: ltr;
+}
+[dir='rtl'] :is(.brand-home, .hero, .player, .topbar nav, .meter) {
+  direction: ltr;
+}
+[dir='rtl'] :is(.coach, .sheet, .explanation, .paths) {
+  text-align: start;
+  letter-spacing: normal;
+}
+.setting {
+  gap: 12px;
+}
+.setting input {
+  flex-shrink: 0;
+}
+html:not(:lang(en)) :is(nav button, .modes button, .segmented button, .move-controls button, .setting) {
+  overflow-wrap: anywhere;
+  line-height: 1.22;
+  min-width: 0;
+  white-space: normal;
+}
+@media (max-width: 1199px) {
+  html:not(:lang(en)) nav button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 960px) {
+  html:not(:lang(en)) nav button {
+    font-size: clamp(11px, 2.85vw, 13px);
+  }
+  html:not(:lang(en)) nav {
+    gap: 1px;
+  }
+}
+@media (max-width: 440px) {
+  .tools .streak {
+    display: none;
+  }
+  html:not(:lang(en)) .modes button svg {
+    display: none;
+  }
+  html:not(:lang(en)) .move-controls button {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@media (max-width: 390px) {
+  .tools .icon {
+    width: 31px;
   }
 }

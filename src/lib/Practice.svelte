@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import EndgameMenu from './EndgameMenu.svelte';
   import { endings, endgameLessons, reachesGoal, explainEnding } from './endgames';
   import SkillList from './SkillList.svelte';
   import { reportFailure } from './diagnostics';
   import Reflection from './Reflection.svelte';
   import { questionFor, type Question } from './reflection';
-  import { onMount, untrack } from 'svelte';
+  import { onMount, untrack, type Snippet } from 'svelte';
   import { Chess, type Move } from 'chess.js';
   import {
     ArrowRight,
@@ -43,7 +44,9 @@
     request,
     visible,
     palette,
-    ask,
+    ask = $bindable(),
+    showTips,
+    tipsToggle,
     games,
     stats,
     today,
@@ -59,6 +62,8 @@
     visible: boolean;
     palette: string[];
     ask: boolean;
+    showTips: boolean;
+    tipsToggle: Snippet;
     games: Parameters<typeof gamePositions>[0];
     stats: PracticeStats;
     today: string;
@@ -522,12 +527,12 @@
 
 {#if visible}
   <main class="practice-view" style:--light={palette[0]} style:--dark={palette[1]}>
-    {#if question}<Reflection {bottom} {question} done={() => (question = undefined)} />{/if}
+    {#if question}<Reflection {bottom} {question} bind:ask done={() => (question = undefined)} />{/if}
     <div class={['practice', { 'in-session': item || summary, menu, choosingEnding }]}>
-      <aside class="topics" aria-label="Practice topics">
+      <aside class="topics" aria-label={t('Practice topics')}>
         <div class="list-heading">
           <ListChecks size={19} />
-          <h3>Practice list</h3>
+          <h3>{t('Practice list')}</h3>
         </div>
         {#if item || summary || choosingEnding}
           <button
@@ -536,7 +541,7 @@
             aria-pressed={sessionName === 'Mixed practice' && !!item}
             onclick={() => selectSet('mix')}
           >
-            <Target size={17} />Daily five
+            <Target size={17} />{t('Daily five')}
           </button>
           {#if saved.length}<button
               class="topic"
@@ -544,7 +549,7 @@
               aria-pressed={sessionName === 'Game review' && !!item}
               onclick={() => selectSet('games')}
             >
-              <History size={17} />Your mistakes
+              <History size={17} />{t('Your mistakes')}
             </button>{/if}
           {#if due || sessionName === 'Review'}<button
               class="topic"
@@ -552,10 +557,10 @@
               aria-pressed={sessionName === 'Review' && !!item}
               onclick={() => selectSet('review')}
             >
-              <RotateCcw size={17} />Due for review
+              <RotateCcw size={17} />{t('Due for review')}
             </button>{/if}
         {/if}
-        <h4>Focus on a skill</h4>
+        <h4>{t('Focus on a skill')}</h4>
         <SkillList
           open={selectSet}
           active={choosingEnding || lesson ? 'Endgames' : item ? sessionName : ''}
@@ -585,22 +590,26 @@
             <div class="puzzle-board" bind:this={puzzleBoard}>
               <div class="session-bar">
                 <button class="link change-topic" disabled={busy} onclick={() => (menu = !menu)}>
-                  {menu ? 'Hide list' : 'Switch skill'}
+                  {t(menu ? 'Hide list' : 'Switch skill')}
                 </button>
                 {#if lesson}<button class="link" disabled={busy} onclick={showEndgames}>
                     ‹ Endgames
                   </button>
-                {:else}<strong>Position {index + 1} of {queue.length}</strong>{/if}
+                {:else}<strong>{t('Position')} {index + 1} of {queue.length}</strong>{/if}
                 <span>
                   <button
                     class={['icon', { lit: attacks }]}
                     aria-pressed={attacks}
-                    aria-label="Toggle attacks"
+                    aria-label={t('Toggle attacks')}
                     onclick={() => (attacks = !attacks)}
                   >
                     <Crosshair />
                   </button>
-                  <button class="icon" aria-label="Flip board" onclick={() => (reversed = !reversed)}>
+                  <button
+                    class="icon"
+                    aria-label={t('Flip board')}
+                    onclick={() => (reversed = !reversed)}
+                  >
                     <ArrowDownUp />
                   </button>
                 </span>
@@ -620,7 +629,7 @@
               />
               <div class="board-bottom">
                 <strong>
-                  <i class={{ black: bottom === 'b' }}></i>{bottom === 'w' ? 'White' : 'Black'}
+                  <i class={{ black: bottom === 'b' }}></i>{t(bottom === 'w' ? 'White' : 'Black')}
                   {result || outcome ? '' : busy ? ' · thinking…' : 'to move'}
                 </strong>
                 <span>
@@ -642,13 +651,16 @@
             </div>
             <div class="instructions">
               <div class="hero">
-                <h2 class="set-name">{sessionName === 'Mixed practice' ? 'Daily five' : sessionName}</h2>
+                <h2 class="set-name">
+                  {t(sessionName === 'Mixed practice' ? 'Daily five' : sessionName)}
+                </h2>
                 <div class={['progress', { duplicate: !lesson }]}>
-                  Position {index + 1} of {queue.length}
+                  {t('Position')}
+                  {index + 1} of {queue.length}
                 </div>
               </div>
               <div class="set-content">
-                <div class="steps" aria-label="Set progress">
+                <div class="steps" aria-label={t('Set progress')}>
                   {#each queue as _, i}<span
                       class={{
                         filled: i < index || (i === index && !!result),
@@ -658,29 +670,34 @@
                 </div>
 
                 {#if branch}
-                  <h2 class="prompt">
-                    {error
-                      ? 'Analysis unavailable'
-                      : outcome
-                        ? board.isCheckmate()
-                          ? 'Checkmate'
-                          : 'Draw'
-                        : busy
-                          ? 'Stockfish is thinking…'
-                          : 'Play it out'}
-                  </h2>
-                  <div class="explanation" aria-live="polite">
-                    <img src="/coach.svg" alt="" />
-                    <p>
+                  <div class="feedback-heading">
+                    <h2 class="prompt">
                       {error
-                        ? 'Undo your move to try again, or return to the guided example.'
-                        : outcome ||
-                          'Try any legal move against Stockfish. Your lesson is paused and your score stays the same.'}
-                    </p>
+                        ? 'Analysis unavailable'
+                        : outcome
+                          ? board.isCheckmate()
+                            ? 'Checkmate'
+                            : 'Draw'
+                          : busy
+                            ? 'Stockfish is thinking…'
+                            : 'Play it out'}
+                    </h2>
+                    {#if outcome}{@render tipsToggle()}{/if}
                   </div>
+                  {#if !outcome || showTips}
+                    <div class="explanation" aria-live="polite">
+                      <img src="/coach.svg" alt="" />
+                      <p>
+                        {error
+                          ? 'Undo your move to try again, or return to the guided example.'
+                          : outcome ||
+                            'Try any legal move against Stockfish. Your lesson is paused and your score stays the same.'}
+                      </p>
+                    </div>
+                  {/if}
                   <p class="moves">{board.history().slice(-10).join(' ')}</p>
                   <div class="branch-actions move-controls">
-                    <button class="primary" onclick={() => setBranch()}>Back to lesson</button>
+                    <button class="primary" onclick={() => setBranch()}>{t('Back to lesson')}</button>
                     <button
                       class="secondary"
                       disabled={!branch.length}
@@ -689,68 +706,77 @@
                         revealBoard();
                       }}
                     >
-                      Undo move
+                      {t('Undo move')}
                     </button>
                   </div>
                 {:else}
-                  <h2 class="prompt">
-                    {error
-                      ? 'Analysis unavailable'
-                      : result
-                        ? result.san + (result.san.endsWith('#') ? ' · Checkmate' : ' · Solved')
-                        : attempt
-                          ? (attempt.bad ? 'Try again · ' : 'Different line · ') + attempt.move.san
-                          : busy
-                            ? 'Thinking…'
-                            : prompt}
-                  </h2>
+                  <div class="feedback-heading">
+                    <h2 class="prompt">
+                      {error
+                        ? 'Analysis unavailable'
+                        : result
+                          ? result.san + (result.san.endsWith('#') ? ' · Checkmate' : ' · Solved')
+                          : attempt
+                            ? (attempt.bad ? 'Try again · ' : 'Different line · ') + attempt.move.san
+                            : busy
+                              ? 'Thinking…'
+                              : prompt}
+                    </h2>
+                    {#if result}{@render tipsToggle()}{/if}
+                  </div>
                   {#if lesson && !result}<div class="lesson-step">
                       <strong class="progress">
-                        Step {Math.floor(ply / 2) + 1} of {lesson.steps.length}{last && !busy
+                        {t('Step')}
+                        {Math.floor(ply / 2) + 1} of {lesson.steps.length}{last && !busy
                           ? ' · ' + (last.color === 'b' ? 'Black' : 'White') + ' played ' + last.san
                           : ''}
                       </strong>
                       <button class="link" aria-pressed={coaching} onclick={() => (coaching = !coaching)}>
-                        {coaching ? 'Hide coaching' : 'Show coaching'}
+                        {t(coaching ? 'Hide coaching' : 'Show coaching')}
                       </button>
                     </div>{:else if !item.mistake}
                     <p class="moves">{logMoves.join(' ')}{result ? ' ' + result.san : ''}</p>
                   {/if}
-                  <div class={['explanation', { miss: attempt?.bad }]} aria-live="polite">
-                    <img src="/coach.svg" alt="" />
-                    <div>
-                      {#if result}<strong>
-                          {lesson ? lesson.title : item.mistake ? 'Game review' : label(topic)}
-                        </strong>{/if}
-                      <p>
-                        {error
-                          ? 'Try the local engine again or skip this position.'
-                          : detail ||
-                            (lesson
-                              ? coaching
-                                ? lesson.steps[Math.floor(ply / 2)]
-                                : lesson.goal === 'mate'
-                                  ? 'Find the moves that force checkmate. Watch the king’s escape squares.'
-                                  : 'Promote to a queen or rook that the king cannot take.'
-                              : '') ||
-                            (item.mistake
-                              ? 'You had a better option here. What is your opponent threatening?'
-                              : (last ? describeMove(last) + ' ' : '') +
-                                (focusHint ?? 'Check both sides for checks, captures and threats.'))}
-                      </p>
+                  {#if !result || showTips}
+                    <div class={['explanation', { miss: attempt?.bad }]} aria-live="polite">
+                      <img src="/coach.svg" alt="" />
+                      <div>
+                        {#if result}<strong>
+                            {lesson ? lesson.title : item.mistake ? 'Game review' : label(topic)}
+                          </strong>{/if}
+                        <p dir="auto">
+                          {t(
+                            error
+                              ? 'Try the local engine again or skip this position.'
+                              : detail ||
+                                  (lesson
+                                    ? coaching
+                                      ? lesson.steps[Math.floor(ply / 2)]
+                                      : lesson.goal === 'mate'
+                                        ? 'Find the moves that force checkmate. Watch the king’s escape squares.'
+                                        : 'Promote to a queen or rook that the king cannot take.'
+                                    : '') ||
+                                  (item.mistake
+                                    ? 'You had a better option here. What is your opponent threatening?'
+                                    : (last ? describeMove(last) + ' ' : '') +
+                                      (focusHint ?? 'Check both sides for checks, captures and threats.'))
+                          )}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-
+                  {/if}
                   {#if result}
                     <p class="muted">
-                      {assisted ? 'Saved for another try.' : 'Solved without help.'}
+                      {t(assisted ? 'Saved for another try.' : 'Solved without help.')}
                       {correct} of {index + 1} without help.
                     </p>
                     <button class="primary w-full" onclick={next}>
-                      {index + 1 < queue.length ? 'Next position' : 'See results'}<ArrowRight size={17} />
+                      {t(index + 1 < queue.length ? 'Next position' : 'See results')}<ArrowRight
+                        size={17}
+                      />
                     </button>
                   {:else}
-                    {#if error}<button class="secondary" onclick={setup}>Retry analysis</button>
+                    {#if error}<button class="secondary" onclick={setup}>{t('Retry analysis')}</button>
                     {:else}
                       <div class="flex gap-2 move-controls">
                         <button
@@ -763,7 +789,7 @@
                           disabled={busy || (!attempt && ply === firstPly)}
                           onclick={undoStep}
                         >
-                          <Undo2 size={17} />{attempt?.bad ? 'Retry' : attempt ? 'Resume' : 'Undo'}
+                          <Undo2 size={17} />{t(attempt?.bad ? 'Retry' : attempt ? 'Resume' : 'Undo')}
                         </button>
                         <button
                           class="secondary flex-1"
@@ -771,7 +797,7 @@
                           disabled={busy}
                           onclick={() => show(false)}
                         >
-                          <Lightbulb size={16} />{pieceHint ? 'Hide hint' : 'Hint'}
+                          <Lightbulb size={16} />{t(pieceHint ? 'Hide hint' : 'Hint')}
                         </button>
                         <button
                           class="primary flex-1"
@@ -779,7 +805,7 @@
                           disabled={busy}
                           onclick={() => show(true)}
                         >
-                          <Eye size={16} />{hint ? 'Hide move' : 'Show move'}
+                          <Eye size={16} />{t(hint ? 'Hide move' : 'Show move')}
                         </button>
                       </div>
                     {/if}
@@ -789,13 +815,16 @@
                       </button>
                     {/if}
                     <button class="link" disabled={busy} onclick={next}>
-                      Skip and review later <ChevronRight size={15} />
+                      {t('Skip and review later')}
+                      <ChevronRight size={15} />
                     </button>
                   {/if}
                 {/if}
               </div>
               <div class="set-footer">
-                <span>Today</span><strong>{count} solved</strong><span>{correct} unaided this set</span>
+                <span>{t('Today')}</span><strong>{count} solved</strong><span>
+                  {correct} unaided this set
+                </span>
               </div>
             </div>
           </div>
@@ -803,38 +832,49 @@
           <div class="summary">
             <div class="eyebrow">{sessionName} complete</div>
             <h2>{correct} of {queue.length} without help</h2>
-            <p>
-              {misses.length
-                ? 'Replay the positions you missed or solved with help.'
-                : 'Good work. Now try the same thinking process in a game.'}
-            </p>
+            {#if showTips}
+              <p>
+                {misses.length
+                  ? 'Replay the positions you missed or solved with help.'
+                  : 'Good work. Now try the same thinking process in a game.'}
+              </p>
+            {/if}
             {#if misses.length}
               <button class="primary" onclick={() => start('Retry', misses)}>
-                <RotateCcw size={17} />Retry {misses.length}
+                <RotateCcw size={17} />{t('Retry')}
+                {misses.length}
                 {misses.length === 1 ? 'position' : 'positions'}
               </button>
             {/if}
             {#if queue.some((p) => p.lesson)}
               <button class="primary" onclick={showEndgames}>
-                Choose another endgame <ArrowRight size={17} />
+                {t('Choose another endgame')}
+                <ArrowRight size={17} />
               </button>
             {/if}
-            <button class="secondary" onclick={playBot}>Play a bot <ArrowRight size={17} /></button>
-            <button class="link" onclick={back}>Practice menu</button>
+            <button class="secondary" onclick={playBot}>
+              {t('Play a bot')}
+              <ArrowRight size={17} />
+            </button>
+            <button class="link" onclick={back}>{t('Practice menu')}</button>
           </div>
         {:else}
           <div class="daily">
-            <div class="eyebrow"><Target size={16} />Daily five</div>
+            <div class="eyebrow"><Target size={16} />{t('Daily five')}</div>
             <h2>{count >= 5 ? 'Daily goal reached' : count + ' of 5 positions solved'}</h2>
             <div class="steps">
               {#each Array(5) as _, i}<span class={{ filled: i < count }}></span>{/each}
             </div>
-            <p>Mix tactics, endgames and past mistakes. Difficulty adapts as you solve without hints.</p>
+            <p>
+              {t(
+                'Mix tactics, endgames and past mistakes. Difficulty adapts as you solve without hints.'
+              )}
+            </p>
             {#if loadError}
-              <button class="secondary" onclick={load}>Retry loading puzzles</button>
+              <button class="secondary" onclick={load}>{t('Retry loading puzzles')}</button>
             {:else}
               <button class="primary" disabled={loading} onclick={() => selectSet('mix')}>
-                {loading ? 'Loading…' : count >= 5 ? 'Another five' : 'Start practice'}<ArrowRight
+                {t(loading ? 'Loading…' : count >= 5 ? 'Another five' : 'Start practice')}<ArrowRight
                   size={17}
                 />
               </button>
@@ -856,22 +896,22 @@
             {#if due}<button class="game" onclick={() => selectSet('review')}>
                 <RotateCcw size={18} />
                 <div>
-                  <strong>Due for review · {due}</strong>
-                  <p>Missed positions and spaced repetitions.</p>
+                  <strong>{t('Due for review ·')} {due}</strong>
+                  <p>{t('Missed positions and spaced repetitions.')}</p>
                 </div>
                 <ChevronRight size={18} />
               </button>
             {/if}<button class="game" onclick={openings}>
               <BookOpen size={19} />
               <div>
-                <strong>Opening essentials</strong>
-                <p>Learn setups, early traps and their defenses.</p>
+                <strong>{t('Opening essentials')}</strong>
+                <p>{t('Learn setups, early traps and their defenses.')}</p>
               </div>
               <ChevronRight size={18} />
             </button>
           </div>
           <p class="muted mt-3">
-            Switch between skills to pause a set. Your place is saved while this page stays open.
+            {t('Switch between skills to pause a set. Your place is saved while this page stays open.')}
           </p>
         {/if}
       </div>

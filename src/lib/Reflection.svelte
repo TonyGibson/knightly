@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import { onMount } from 'svelte';
   import { Chess, type Color, type Move } from 'chess.js';
   import { ArrowRight, CirclePlay, Check, Lightbulb, RotateCcw, X } from '@lucide/svelte';
@@ -12,12 +13,14 @@
     lesson,
     bottom,
     done,
+    ask = $bindable(),
     canUndo = false
   }: {
     question: Question;
     lesson?: Move;
     bottom: Color;
     done: (undo: boolean) => void;
+    ask: boolean;
     canUndo?: boolean;
   } = $props();
   let dialog: HTMLDialogElement;
@@ -77,10 +80,17 @@
   <div class="title">
     <span>{q.played.san} · {q.feedback.grade}</span>
     <strong>{q.feedback.change}</strong>
-    <button class="icon" aria-label="Close question" onclick={() => done(false)}><X size={19} /></button>
+    <button class="icon" aria-label={t('Close question')} onclick={() => done(false)}>
+      <X size={19} />
+    </button>
   </div>
   {#if watching && replay}
-    <MoveReplay {replay} {bottom} close={() => (watching = false)} closeLabel="Back to explanation" />
+    <MoveReplay
+      {replay}
+      {bottom}
+      close={() => (watching = false)}
+      closeLabel={t('Back to explanation')}
+    />
   {:else}
     <div class="content">
       <div class="diagram">
@@ -117,55 +127,67 @@
         </h2>
         {#if !solved}
           <p>
-            {#if q.feedback.book}<b>You matched the lesson.</b> The engine sees a stronger option.
-            {/if}{q.prompt}
+            {#if q.feedback.book}<b>{t('You matched the lesson.')}</b>
+              {t('The engine sees a stronger option.')}
+            {/if}{t(q.prompt)}
           </p>
           <div class="options">
             {#each q.answers as option, i}
-              <button onclick={() => answer(option)}><span>{'ABC'[i]}</span>{option}</button>
+              <button onclick={() => answer(option)}><span>{'ABC'[i]}</span>{t(option)}</button>
             {/each}
           </div>
           <button class="link reveal" onclick={() => answer('')}>
-            <Lightbulb size={16} />Show explanation
+            <Lightbulb size={16} />{t('Show explanation')}
           </button>
         {:else}
           <div class="reason" aria-live="polite">
-            <strong><Check size={17} />{q.correct}</strong>
-            <p>{q.detail}</p>
+            <strong><Check size={17} />{t(q.correct)}</strong>
+            <p>{t(q.detail)}</p>
           </div>
           <p>
-            {#if !replyFocus && q.reply}After <b>{q.played.san}</b>, {q.reply.color === 'w'
+            {#if !replyFocus && q.reply}{t('After')} <b>{q.played.san}</b>, {q.reply.color === 'w'
                 ? 'White'
-                : 'Black'} can play <b>{q.reply.san}</b>.{:else}Stockfish prefers <b>{q.better.san}</b>
+                : 'Black'} can play <b>{q.reply.san}</b>.{:else}{t('Stockfish prefers')}
+              <b>{q.better.san}</b>
               over
               <b>{q.played.san}</b>.{/if}
             {q.feedback.swing}
           </p>
-          <div class="segmented" role="group" aria-label="Compare moves">
+          <div class="segmented" role="group" aria-label={t('Compare moves')}>
             <button aria-pressed={review === 'try'} onclick={() => (review = 'try')}>
-              Your move<br />{q.played.san}
+              {t('Your move')}<br />{q.played.san}
             </button>
             {#if q.reply}<button aria-pressed={review === 'reply'} onclick={() => (review = 'reply')}>
-                Reply<br />{q.reply.san}
+                {t('Reply')}<br />{q.reply.san}
               </button>{/if}
             <button aria-pressed={review === 'better'} onclick={() => (review = 'better')}>
-              Better move<br />{q.better.san}
+              {t('Better move')}<br />{q.better.san}
             </button>
           </div>
           {#if replay && q.reply}
             <button class="watch" onclick={() => (watching = true)}>
-              <CirclePlay size={16} />Watch {q.played.san} → {q.reply.san}
+              <CirclePlay size={16} />{t('Watch')}
+              {q.played.san} → {q.reply.san}
             </button>
           {/if}
           <div class="finish">
             {#if canUndo}<button class="secondary" onclick={() => done(true)}>
-                <RotateCcw size={15} />Take back
+                <RotateCcw size={15} />{t('Take back')}
               </button>{/if}
             <button class="primary" onclick={() => done(false)}>
-              {q.feedback.retry ? 'Try again' : 'Continue'}<ArrowRight size={16} />
+              {t(q.feedback.retry ? 'Try again' : 'Continue')}<ArrowRight size={16} />
             </button>
           </div>
         {/if}
+        <button
+          class="link min-h-9 justify-center"
+          onclick={() => {
+            ask = false;
+            done(false);
+          }}
+        >
+          {t('Turn off move questions')}
+        </button>
       </div>
     </div>
   {/if}

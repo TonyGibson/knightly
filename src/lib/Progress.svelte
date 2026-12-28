@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import {
     CheckCircle2,
     ChevronRight,
@@ -61,30 +62,31 @@
 </script>
 
 <section class="summary">
-  <h1>Progress</h1>
+  <h1>{t('Progress')}</h1>
   <div class="stats">
-    <div><Flame size={20} /><b>{streak}</b><span>Day streak</span></div>
+    <div><Flame size={20} /><b>{streak}</b><span>{t('Day streak')}</span></div>
     <div>
       <Target size={20} /><b>
         {stats.attempts ? Math.round((100 * stats.correct) / stats.attempts) + '%' : '—'}
-      </b><span>Book accuracy</span>
+      </b><span>{t('Book accuracy')}</span>
     </div>
-    <div><CheckCircle2 size={20} /><b>{finishes}</b><span>Line finishes</span></div>
-    <div><RotateCcw size={20} /><b>{due.length}</b><span>To revisit</span></div>
+    <div><CheckCircle2 size={20} /><b>{finishes}</b><span>{t('Line finishes')}</span></div>
+    <div><RotateCcw size={20} /><b>{due.length}</b><span>{t('To revisit')}</span></div>
   </div>
 </section>
 
 <div class="dashboard">
   <section class="needs-practice">
     <div class="heading">
-      <h2>{due.length ? 'Needs practice' : 'Ready to drill'}</h2>
+      <h2>{t(due.length ? 'Needs practice' : 'Ready to drill')}</h2>
     </div>
     <p class="intro">
       {#if due.length}
-        Select a move to preview it. Finish a drill without hints or mistakes to lower its review
-        priority.
+        {t(
+          'Select a move to preview it. Finish a drill without hints or mistakes to lower its review priority.'
+        )}
       {:else}
-        You’re caught up. Try a drill below and any lines you miss will appear here.
+        {t('You’re caught up. Try a drill below and any lines you miss will appear here.')}
       {/if}
     </p>
     <div
@@ -116,17 +118,17 @@
     </div>
     {#if due.length > limit}
       <button class="secondary more" onclick={() => (limit += 6)}>
-        Show more lines ({due.length - limit} left)
+        {t('Show more lines (')}{due.length - limit} left)
       </button>
     {/if}
   </section>
   <div class="sidebar">
     <section class="page-card">
-      <h2>Training</h2>
+      <h2>{t('Training')}</h2>
       <button class="game" onclick={practice}>
         <Puzzle size={19} />
         <div class="grow text-left">
-          <strong>Practice · {solved} solved today</strong>
+          <strong>{t('Practice ·')} {solved} solved today</strong>
           <p>{stats.practice.clean} of {stats.practice.attempts} attempts solved without help</p>
         </div>
         <ChevronRight size={18} />
@@ -146,7 +148,7 @@
         </button>
       {/if}
       <label class="setting">
-        Prioritize missed variations<input type="checkbox" bind:checked={prioritize} />
+        {t('Prioritize missed variations')}<input type="checkbox" bind:checked={prioritize} />
       </label>
       <p>
         {prioritize
@@ -155,7 +157,7 @@
       </p>
     </section>
     <section class="page-card">
-      <h2><History size={19} />Recent bot games</h2>
+      <h2><History size={19} />{t('Recent bot games')}</h2>
       <div class="entries">
         {#each stats.games as g}
           {const count = $derived(Object.values(g.feedback).filter((f) => f.bad).length)}
@@ -170,19 +172,19 @@
                     · {count} to revisit{/if}
                 </p>
               </div>
-              <span class="link">Review</span>
+              <span class="link">{t('Review')}</span>
             </button>
             {#if g.result === 'In progress'}<button class="link" onclick={() => resumeGame(g)}>
-                Resume
+                {t('Resume')}
               </button>{/if}
           </div>
         {:else}
-          <p>Your last 20 bot games will appear here for review on this device.</p>
+          <p>{t('Your last 20 bot games will appear here for review on this device.')}</p>
         {/each}
       </div>
     </section>
     <section class="page-card completed-lines">
-      <h2><BookOpen size={19} />Completed lines</h2>
+      <h2><BookOpen size={19} />{t('Completed lines')}</h2>
       <div class="entries">
         {#each completed as { l, n }}
           <button
@@ -197,7 +199,7 @@
             {n}× <RotateCcw size={16} />
           </button>
         {:else}
-          <p>Finish a line in Learn or Drill to track your repetitions here.</p>
+          <p>{t('Finish a line in Learn or Drill to track your repetitions here.')}</p>
         {/each}
       </div>
     </section>

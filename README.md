@@ -45,6 +45,16 @@ The Trainer’s practice list lets you search openings, switch lines, review mis
 
 The 28 guided lines have original explanations for the recommended side. Other lines get automatic tips based on the board. Some named lines are short or intentionally dubious. Recognition uses exact move order, so transpositions may have different names. Book accuracy counts matching moves, including hinted moves, divided by matching moves plus engine-flagged misses in Learn and Drill. Sound alternatives and ungraded departures leave that score unchanged. A line finish counts reaching its end, including from a lesson checkpoint. The streak counts days the app was opened. Progress and settings use this browser’s local storage.
 
+**Tips between games** in Settings controls coaching after games, lines and practice positions. Use **Hide tips** or **Show tips** on a result to change the same preference. Scores, hints and reviews remain available. To stop the questions that pause play, choose **Turn off move questions** on a question. Turn them back on in **Settings → Ask me about inaccurate moves**.
+
+## Language
+
+Use the globe in the header or **Settings → Language**. **Automatic** follows the first supported entry in the browser’s language preferences, falling back to English. Search by native name, translated name, English name or language code. Manual choices are saved with the other preferences in this browser.
+
+The home screen and core controls have 39 language options. Some interface text and coaching remain in English. Where the browser offers its on-device Translator API, the language menu can also download a model for additional text. Knightly keeps the original English when translation fails or changes recognized moves, squares or numbers. Opening names, notation and stored progress use the original data.
+
+To contribute a language, add a locale to `src/lib/messages.json` using the same English keys as the other languages. Keep `t()` calls in the display layer so that changing languages leaves chess logic and saved data intact. Run `npm test` and, with the dev server running, `node scripts/languages.mjs`.
+
 ## Practice
 
 Choose **Endgames** from home or the practice list for 15 guided scenarios. Select a set to play three positions or choose an individual lesson. Start with pawn promotion, rook and queen mates before trying two bishops or bishop and knight. Hide coaching to test recall. The guided lines accept other immediate mates and safe queen or rook promotions. **Play it out** explores alternatives against Stockfish without scoring the detour. **Back to lesson** restores the position. Endgame lessons count toward the daily goal and appear in review without changing puzzle difficulty. Choose **Endgame puzzles** for positions from real games.

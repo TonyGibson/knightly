@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale, t } from './i18n.svelte';
   import { lessons } from './book';
   import Piece from './Piece.svelte';
   import { endgameLessons } from './endgames';
@@ -35,30 +36,42 @@
       name: 'Openings',
       kind: 'books',
       action: browse,
-      caption: lessons.length + ' guided opening lines'
+      caption: lessons.length + ' ' + t('guided opening lines')
     },
     {
       name: 'Daily puzzles',
       kind: 'puzzle',
       action: practice,
-      caption: solved >= 5 ? solved + ' solved today' : solved + ' of 5 today'
+      caption:
+        locale.code !== 'en'
+          ? t('Today') + ' · ' + solved + (solved < 5 ? ' / 5' : '')
+          : solved >= 5
+            ? solved + ' solved today'
+            : solved + ' of 5 today'
     },
     {
       name: 'Endgames',
       kind: 'rook',
       action: endgames,
       caption: learned
-        ? learned + ' of ' + endgameLessons.length + ' without hints'
-        : endgameLessons.length + ' guided finishes'
+        ? learned +
+          (locale.code === 'en' ? ' of ' : ' / ') +
+          endgameLessons.length +
+          ' ' +
+          t('without hints')
+        : endgameLessons.length + ' ' + t('guided finishes')
     },
-    { name: 'Play a bot', kind: 'bot', action: play, caption: 'Stockfish · 3 levels' },
+    { name: 'Play a bot', kind: 'bot', action: play, caption: 'Stockfish · ' + t('3 levels') },
     {
       name: 'Review moves',
       kind: 'owl',
       action: progress,
-      caption: due
-        ? due + (due === 1 ? ' opening line' : ' opening lines') + ' to retry'
-        : 'Replay your mistakes'
+      caption:
+        locale.code !== 'en'
+          ? t('Replay your mistakes') + (due ? ' · ' + due : '')
+          : due
+            ? due + (due === 1 ? ' opening line' : ' opening lines') + ' to retry'
+            : 'Replay your mistakes'
     }
   ]);
 </script>
@@ -69,21 +82,22 @@
       <img src="/knightly-scene.svg" alt="" fetchpriority="high" />
     </div>
     <div class="copy">
-      <h1 id="welcome-title">Learn chess,<br /><span>move by move.</span></h1>
+      <h1 id="welcome-title">{t('Learn chess,')}<br /><span>{t('move by move.')}</span></h1>
       <p>
-        Knightly helps you learn openings, spot tactics and play better games. Get feedback after every
-        move and see what you could try instead.
+        {t(
+          'Knightly helps you learn openings, spot tactics and play better games. Get feedback after every move and see what you could try instead.'
+        )}
       </p>
       <div class="choices">
         <button class="primary" onclick={learn}>
-          {hasBoard ? 'Back to trainer' : 'Start lessons'}<ArrowRight size={20} />
+          {t(hasBoard ? 'Back to trainer' : 'Start lessons')}<ArrowRight size={20} />
         </button>
-        <button class="secondary" onclick={browse}><LibraryBig size={20} />Browse openings</button>
+        <button class="secondary" onclick={browse}><LibraryBig size={20} />{t('Browse openings')}</button>
       </div>
     </div>
   </section>
 
-  <h2>More ways to practice</h2>
+  <h2>{t('More ways to practice')}</h2>
   <div class="paths">
     {#each paths as path}
       <button onclick={path.action}>
@@ -93,7 +107,7 @@
           {:else if path.kind === 'rook'}<Piece color="w" type="r" />
           {:else}<img src={path.kind === 'bot' ? '/bot.svg' : '/coach.svg'} alt="" />{/if}
         </span>
-        <strong>{path.name}</strong>
+        <strong>{t(path.name)}</strong>
         <span class="arrow"><ArrowRight size={18} /></span>
         <span class="caption">
           {#if path.kind === 'puzzle'}<span class="segments" aria-hidden="true">
@@ -107,6 +121,32 @@
 </main>
 
 <style>
+  :global([dir='rtl']) .intro {
+    direction: ltr;
+  }
+  :global([dir='rtl']) .copy {
+    direction: rtl;
+  }
+  :global([dir='rtl']) .arrow {
+    transform: scaleX(-1);
+  }
+  :global(html:not(:lang(en))) .copy h1 {
+    font-size: clamp(32px, 4vw, 56px);
+    line-height: 1.15;
+  }
+  :global(html:not(:lang(en))) .choices button {
+    white-space: normal;
+    line-height: 1.25;
+    padding-block: 8px;
+  }
+  :global(html:not(:lang(en))) .paths strong {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 720px) {
+    :global(html:not(:lang(en))) .choices button {
+      font-size: 14px;
+    }
+  }
   main.welcome {
     display: block;
     --mist: #e6f3e8;

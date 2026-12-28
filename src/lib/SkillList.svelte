@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import { Crosshair, Crown, GitFork, Shield, Flag, Brain, ChevronRight } from '@lucide/svelte';
   import { groups } from './practice';
   import { tip } from './tooltip';
@@ -16,7 +17,7 @@
   const icons = [Crosshair, Crown, GitFork, Shield, Flag, Brain];
 </script>
 
-<div class="skills" role="group" aria-label="Skills">
+<div class="skills" role="group" aria-label={t('Skills')}>
   {#each groups as group, i}
     {const Icon = $derived(icons[i])}
     <button
@@ -27,7 +28,7 @@
     >
       <Icon size={17} />
       <span>
-        {group.name}{#if details[i]}<small>{details[i]}</small>{/if}
+        {t(group.name)}{#if details[i]}<small>{details[i]}</small>{/if}
       </span>
       <ChevronRight size={14} />
     </button>

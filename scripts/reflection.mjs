@@ -63,10 +63,13 @@ try {
   await expect(quiz).toBeVisible();
   await quiz.locator('.options button').filter({ hasNotText: 'diagonal' }).first().click();
   await expect(quiz).toContainText('Look at');
-  await go('Try again', quiz);
+  await go('Turn off move questions', quiz);
   await expect(practice.locator('[data-square=f2]')).toHaveAttribute('aria-label', /white pawn/);
   await go('Trainer');
   await go('Settings');
+  await expect(p.getByLabel('Ask me about inaccurate moves')).not.toBeChecked();
+  await expect(p.getByLabel('Tips between games')).toBeChecked();
+  await p.getByLabel('Ask me about inaccurate moves').check();
   await p.getByLabel('Ask me about inaccurate moves').uncheck();
   await go('Close');
   await p.reload({ waitUntil: 'networkidle' });

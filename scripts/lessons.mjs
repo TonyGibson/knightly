@@ -50,6 +50,9 @@ try {
   await click('Close');
   await move('e7', 'e6');
   await expect(coach).toContainText('Line complete');
+  await click('Hide tips');
+  await expect(coach.locator('p')).toHaveCount(0);
+  await expect(coach).toContainText('Line complete');
   await click('Play on');
   await ready();
   await click('Progress');
@@ -68,6 +71,7 @@ try {
   await click('Flip board');
   await expect(page.locator('.square').first()).toHaveAttribute('aria-label', 'a8 black rook');
   await click('Settings');
+  await expect(page.getByLabel('Tips between games')).not.toBeChecked();
   await click('Sage');
   await click('Close');
   await click('Explore');
@@ -82,6 +86,9 @@ try {
   ])
     await move(a, b);
   await expect(coach).toContainText('Black wins by checkmate');
+  await expect(coach.locator('p')).toHaveCount(0);
+  await click('Show tips');
+  await expect(coach.locator('p')).toBeVisible();
   await click('Return');
   await expect(coach).toContainText('Attack d4');
   await page.setViewportSize({ width: 390, height: 844 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import LineCard from './LineCard.svelte';
   import VariationGroups from './VariationGroups.svelte';
   import {
@@ -168,7 +169,7 @@
 {#snippet search()}
   <label class="search">
     <Search size={19} /><input
-      aria-label="Search openings and moves"
+      aria-label={t('Search openings and moves')}
       type="search"
       placeholder={family
         ? 'Search lines, ECO or moves…'
@@ -191,39 +192,39 @@
         tick().then(() => window.scrollTo(0, catalogScroll));
       }}
     >
-      <ArrowLeft size={16} />All openings
+      <ArrowLeft size={16} />{t('All openings')}
     </button>
     <h1>{family}</h1>
-    {#if goals[family]}<p>{goals[family]}</p>{/if}
+    {#if goals[family]}<p>{t(goals[family])}</p>{/if}
     {#if familyLessons.length}
       <div class="completion">
-        <progress value={finished} max={familyLessons.length} aria-label="Guided lines completed"
+        <progress value={finished} max={familyLessons.length} aria-label={t('Guided lines completed')}
         ></progress>
         {finished} of {familyLessons.length} guided {familyLessons.length === 1 ? 'line' : 'lines'} completed
       </div>
     {/if}
   </section>
   {#if !scholar && (fullPool.lines.length > 1 || buildMix(all, family, drillSide === 'w' ? 'b' : 'w', 'library').lines.length > 1)}
-    <div class="mix" role="group" aria-label="Randomized drills">
+    <div class="mix" role="group" aria-label={t('Randomized drills')}>
       <div class="mix-title">
         <Shuffle size={22} />
         <div>
-          <strong>Mixed drill</strong>
-          <p>Recognize the variation as your opponent plays.</p>
+          <strong>{t('Mixed drill')}</strong>
+          <p>{t('Recognize the variation as your opponent plays.')}</p>
         </div>
       </div>
       {#if guidedPool.lines.length > 1}
-        <select aria-label="Variation set" bind:value={source}>
-          <option value="guided">Guided ({guidedPool.lines.length})</option>
-          <option value="library">All lines ({fullPool.lines.length})</option>
+        <select aria-label={t('Variation set')} bind:value={source}>
+          <option value="guided">{t('Guided (')}{guidedPool.lines.length})</option>
+          <option value="library">{t('All lines (')}{fullPool.lines.length})</option>
         </select>
       {/if}
       <select
-        aria-label="Drill side"
+        aria-label={t('Drill side')}
         value={drillSide}
         onchange={(e) => (chosenSide = e.currentTarget.value as Color)}
       >
-        <option value="w">As White</option><option value="b">As Black</option>
+        <option value="w">{t('As White')}</option><option value="b">{t('As Black')}</option>
       </select>
       <button class="primary" disabled={!pool.lines.length} onclick={() => startMixed(pool)}>
         <Shuffle size={17} />{pool.lines.length > 1
@@ -234,37 +235,38 @@
   {/if}
   <div class="line-tools">
     <div>
-      <h2>{guided.length ? 'Guided lessons' : 'Opening lines'}</h2>
+      <h2>{t(guided.length ? 'Guided lessons' : 'Opening lines')}</h2>
       {#if guided.length}<p>
-          Select a move to preview the position. Learn with coaching or drill from memory.
+          {t('Select a move to preview the position. Learn with coaching or drill from memory.')}
         </p>{/if}
     </div>
     {@render search()}
   </div>
   {#if guided.length}{@render cards(guided)}{/if}
   {#if scholar && !query.trim()}
-    <div class="mix" role="group" aria-label="Practice both defenses">
+    <div class="mix" role="group" aria-label={t('Practice both defenses')}>
       <div class="mix-title">
         <Shuffle size={22} />
         <div>
-          <strong>Practice both defenses</strong>
-          <p>Play as Black. White will try Qh5 or Qf3 at random.</p>
+          <strong>{t('Practice both defenses')}</strong>
+          <p>{t('Play as Black. White will try Qh5 or Qf3 at random.')}</p>
         </div>
       </div>
       <button class="primary" onclick={() => startMixed(guidedPool)}>
-        <Shuffle size={17} />Mix {guidedPool.lines.length} defenses
+        <Shuffle size={17} />{t('Mix')}
+        {guidedPool.lines.length} defenses
       </button>
     </div>
   {/if}
 {:else}
   <section class="family-intro catalog-head" bind:this={catalogHead}>
     <div>
-      <h1>Openings</h1>
+      <h1>{t('Openings')}</h1>
       <p>{lessons.length} guided lessons · {book.length.toLocaleString()} book lines</p>
     </div>
   </section>
   <div class="collections">
-    <div class="segmented" role="group" aria-label="Browse openings">
+    <div class="segmented" role="group" aria-label={t('Browse openings')}>
       {#each tabs as tab}
         <button
           aria-pressed={collection === tab}
@@ -273,22 +275,22 @@
             resetResults();
           }}
         >
-          {tab}
+          {t(tab)}
         </button>
       {/each}
     </div>
     <div class="filters">
       <label class={{ active: !!sideFilter }}>
-        <select bind:value={sideFilter} aria-label="Recommended side" onchange={resetResults}>
-          <option value="">Both sides</option>
-          <option value="w">As White</option>
-          <option value="b">As Black</option>
+        <select bind:value={sideFilter} aria-label={t('Recommended side')} onchange={resetResults}>
+          <option value="">{t('Both sides')}</option>
+          <option value="w">{t('As White')}</option>
+          <option value="b">{t('As Black')}</option>
         </select>
         <ChevronDown size={16} />
       </label>
       <label class={{ active: !!firstMove }}>
-        <select bind:value={firstMove} aria-label="White’s first move" onchange={resetResults}>
-          <option value="">Any first move</option>
+        <select bind:value={firstMove} aria-label={t('White’s first move')} onchange={resetResults}>
+          <option value="">{t('Any first move')}</option>
           {#each firstMoves as [value, label]}
             <option {value}>{value === 'other' ? 'Other moves' : '1.' + value + ' · ' + label}</option>
           {/each}
@@ -312,14 +314,14 @@
           {results.length.toLocaleString()} {results.length === 1 ? 'line' : 'lines'}
         {/if}
       </h2>
-      <button class="link" onclick={clearFilters}><X size={15} />Clear filters</button>
+      <button class="link" onclick={clearFilters}><X size={15} />{t('Clear filters')}</button>
     </div>
   {/if}
   {#if matchingFamilies.length}
     <div class="shortcuts">
       {#each matchingFamilies as entry}
         <button class="secondary" onclick={() => browse(entry.name)}>
-          <LibraryBig size={17} /><span>Browse {entry.name}</span><ChevronRight size={16} />
+          <LibraryBig size={17} /><span>{t('Browse')} {entry.name}</span><ChevronRight size={16} />
         </button>
       {/each}
     </div>
@@ -328,9 +330,9 @@
     {#each sections as group, i (group.title)}
       <section class="shelf">
         <div class="collection-heading">
-          <h2>{group.title}</h2>
+          <h2>{t(group.title)}</h2>
           {#if i === 0 && !filtering}
-            <p>Select an opening to see its variations. Select a move to preview it.</p>
+            <p>{t('Select an opening to see its variations. Select a move to preview it.')}</p>
           {/if}
         </div>
         <div class="cards">
@@ -356,12 +358,12 @@
         </div>
       </section>
     {:else}
-      <p>No matching openings. Clear the filters to see all openings.</p>
+      <p>{t('No matching openings. Clear the filters to see all openings.')}</p>
     {/each}
   {:else if curatedTab && results.length}
     {#each lessonSections as group (group.title)}
       <section class="shelf">
-        <div class="collection-heading"><h2>{group.title}</h2></div>
+        <div class="collection-heading"><h2>{t(group.title)}</h2></div>
         {@render cards(group.lines)}
       </section>
     {/each}
@@ -369,22 +371,24 @@
     {@render cards(results.slice(0, limit))}
   {:else}
     <p>
-      No matching lines. {#if curatedTab}Try All openings to search the full library.{:else}Try a shorter
-        name or move sequence.{/if}
+      {t('No matching lines.')}
+      {#if curatedTab}{t('Try All openings to search the full library.')}{:else}{t(
+          'Try a shorter name or move sequence.'
+        )}{/if}
     </p>
   {/if}
 {:else if otherLines.length}
-  {#if guided.length}<h2 class="more">Book lines · {otherLines.length.toLocaleString()}</h2>{/if}
+  {#if guided.length}<h2 class="more">{t('Book lines ·')} {otherLines.length.toLocaleString()}</h2>{/if}
   {#if otherLines.length > 12 && !query.trim()}
     <VariationGroups lines={otherLines} {cards} {done} />
   {:else}
     {@render cards(otherLines.slice(0, limit))}
   {/if}
 {:else if !guided.length}
-  <p>No matching lines. Try a shorter name or move sequence.</p>
+  <p>{t('No matching lines. Try a shorter name or move sequence.')}</p>
 {/if}
 {#if query.trim() && otherLines.length > limit}
-  <button class="secondary my-3 w-full" onclick={() => (limit += 50)}>Show more lines</button>
+  <button class="secondary my-3 w-full" onclick={() => (limit += 50)}>{t('Show more lines')}</button>
 {/if}
 
 <style>

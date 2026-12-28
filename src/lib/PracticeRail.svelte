@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import { untrack } from 'svelte';
   import {
     Check,
@@ -92,17 +93,17 @@
 <div class="rail">
   <div class="heading">
     <ListChecks size={19} />
-    <h3>Practice list</h3>
+    <h3>{t('Practice list')}</h3>
     <button
       class="icon"
-      aria-label="Hide practice list"
+      aria-label={t('Hide practice list')}
       onclick={close}
       {@attach tip(['Hide practice list', 'Use the sidebar icon next to Knightly to bring it back.'])}
     >
       <PanelLeftClose />
     </button>
   </div>
-  <div class="segmented" role="group" aria-label="Practice categories">
+  <div class="segmented" role="group" aria-label={t('Practice categories')}>
     {#each tabs as name}
       <button
         aria-pressed={tab === name}
@@ -111,7 +112,7 @@
           preview();
         }}
       >
-        {name}
+        {t(name)}
       </button>
     {/each}
   </div>
@@ -126,9 +127,9 @@
           onclick={() => mixLines(pool)}
         >
           <span class="number"><Shuffle size={16} /></span>
-          <span>Mixed drill<small>{pool.lines.length} lines · {label(color)}</small></span><ChevronRight
-            size={15}
-          />
+          <span>
+            {t('Mixed drill')}<small>{pool.lines.length} lines · {t(label(color))}</small>
+          </span><ChevronRight size={15} />
         </button>
       {/if}
       <div class="sub">{mode === 'Drill' ? 'Drill one line' : 'Learn one line'}</div>
@@ -160,28 +161,31 @@
           </span>
         </button>
       {:else}
-        <p>No lines for {label(color)} here. Browse openings to pick another side.</p>
+        <p>{t('No lines for')} {t(label(color))} here. Browse openings to pick another side.</p>
       {/each}
       {#if limit < pool.lines.length}<button class="link more" onclick={() => (limit += 30)}>
-          More lines <ChevronDown size={14} />
+          {t('More lines')}
+          <ChevronDown size={14} />
         </button>{/if}
-      <button class="link more" onclick={library}><LibraryBig size={15} />Browse all openings</button>
+      <button class="link more" onclick={library}>
+        <LibraryBig size={15} />{t('Browse all openings')}
+      </button>
     {:else if tab === 'Skills'}
-      <div class="sub">Practice a skill</div>
+      <div class="sub">{t('Practice a skill')}</div>
       <SkillList open={practice} />
       <button class="item" onclick={library}>
-        <BookOpen size={17} /><span>Opening library</span><ChevronRight size={14} />
+        <BookOpen size={17} /><span>{t('Opening library')}</span><ChevronRight size={14} />
       </button>
     {:else if tab === 'Review'}
-      <div class="sub">From your games</div>
+      <div class="sub">{t('From your games')}</div>
       <button class="item" onclick={() => (gameMistakes ? practice('games') : review())}>
         <History size={17} /><span>
-          {gameMistakes ? 'Retry mistakes' : 'Game history'}<small>
+          {t(gameMistakes ? 'Retry mistakes' : 'Game history')}<small>
             {gameMistakes ? gameMistakes + ' to revisit' : 'View your progress'}
           </small>
         </span><ChevronRight size={14} />
       </button>
-      <div class="sub">Missed lines · {due.length}</div>
+      <div class="sub">{t('Missed lines ·')} {due.length}</div>
       {#each due as entry}
         <button class="item" onclick={() => choose(entry.l, entry.color, true)}>
           <RotateCcw size={15} /><span>
@@ -192,11 +196,11 @@
           </span>
         </button>
       {:else}
-        <p>When you miss a move in Drill, that variation will appear here to practice again.</p>
+        <p>{t('When you miss a move in Drill, that variation will appear here to practice again.')}</p>
       {/each}
     {:else}
-      <div class="sub">From this position</div>
-      {#if options.length}<p>Select a move to play it. Hover to see its path on the board.</p>{/if}
+      <div class="sub">{t('From this position')}</div>
+      {#if options.length}<p>{t('Select a move to play it. Hover to see its path on the board.')}</p>{/if}
       {#each options as option}
         <button
           class="item branch"
@@ -223,7 +227,9 @@
   </div>
   <button class="goal" onclick={() => practice('mix')}>
     <div>
-      <Target size={17} />Daily five <strong>{Math.min(count, 5)}/5</strong><ArrowRight size={15} />
+      <Target size={17} />{t('Daily five')} <strong>{Math.min(count, 5)}/5</strong><ArrowRight
+        size={15}
+      />
     </div>
     <div class="track">
       {#each Array(5) as _, i}<span class={{ filled: i < count }}></span>{/each}

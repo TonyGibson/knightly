@@ -51,7 +51,10 @@ try {
   await move('e7', 'e8');
   await go('Promote to rook');
   await expect(practice.locator('.prompt')).toContainText('Solved');
+  await go('Hide tips');
+  await expect(practice.locator('.explanation')).toHaveCount(0);
   await go('Next position');
+  await expect(practice.locator('.explanation')).toBeVisible();
   await go('‹ Endgames');
   await go(/Avoid stalemate/);
   await move('b1', 'g6');
@@ -87,6 +90,12 @@ try {
   }
   await go('Knightly home');
   await expect(page.locator('.paths')).toContainText('15 of 15 without hints');
+  await page.reload({ waitUntil: 'networkidle' });
+  await go('Settings');
+  await expect(page.getByLabel('Tips between games')).not.toBeChecked();
+  await expect(page.getByLabel('Ask me about inaccurate moves')).toBeChecked();
+  await page.getByLabel('Tips between games').check();
+  await go('Close');
   await page
     .locator('.welcome img')
     .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
