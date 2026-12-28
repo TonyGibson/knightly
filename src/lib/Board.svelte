@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import { Chess, SQUARES, type Move, type Square, type Color, type PieceSymbol } from 'chess.js';
   import { names } from './book';
   import Piece from './Piece.svelte';
@@ -211,7 +212,7 @@
   bind:this={board}
   class="board"
   role="group"
-  aria-label="Chess board"
+  aria-label={t('Chess board')}
   onpointermove={move}
   onpointerup={up}
   onpointercancel={() => (dragging = undefined)}
@@ -233,13 +234,18 @@
           danger: p?.type === 'k' && p.color === game.turn() && game.isCheck()
         }
       ]}
-      aria-label={s +
-        (p ? ' ' + (p.color === 'w' ? 'white ' : 'black ') + names[p.type] : '') +
-        ((hintSquare ?? hint?.from) === s
-          ? ' · suggested piece'
+      aria-label={[
+        s,
+        p && t(p.color === 'w' ? 'white' : 'black'),
+        p && t(names[p.type]),
+        (hintSquare ?? hint?.from) === s
+          ? t('· suggested piece')
           : hint?.to === s
-            ? ' · destination'
-            : '')}
+            ? t('· destination')
+            : ''
+      ]
+        .filter(Boolean)
+        .join(' ')}
       data-square={s}
       tabindex={activeSquare === s ? 0 : -1}
       aria-pressed={selected === s}
@@ -318,7 +324,7 @@
         {#each promo as m}
           <button
             class="w-14 hover:bg-emerald-100"
-            aria-label={'Promote to ' + names[m.promotion!]}
+            aria-label={t('Promote to ' + names[m.promotion!])}
             onclick={() => {
               promo = [];
               play(m);
@@ -327,7 +333,7 @@
             <Piece color={m.color} type={m.promotion as PieceSymbol} />
           </button>
         {/each}
-        <button class="p-2" onclick={() => (promo = [])}>Cancel</button>
+        <button class="p-2" onclick={() => (promo = [])}>{t('Cancel')}</button>
       </div>
     </div>
   {/if}

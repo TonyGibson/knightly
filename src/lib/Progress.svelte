@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from './i18n.svelte';
+  import { locale, t } from './i18n.svelte';
   import {
     CheckCircle2,
     ChevronRight,
@@ -118,7 +118,8 @@
     </div>
     {#if due.length > limit}
       <button class="secondary more" onclick={() => (limit += 6)}>
-        {t('Show more lines (')}{due.length - limit} left)
+        {t('Show more lines (')}{due.length - limit}
+        {t('left)')}
       </button>
     {/if}
   </section>
@@ -128,8 +129,13 @@
       <button class="game" onclick={practice}>
         <Puzzle size={19} />
         <div class="grow text-left">
-          <strong>{t('Practice ·')} {solved} solved today</strong>
-          <p>{stats.practice.clean} of {stats.practice.attempts} attempts solved without help</p>
+          <strong>{t('Practice ·')} {solved} {t('solved today')}</strong>
+          <p>
+            {stats.practice.clean}
+            {t('of')}
+            {stats.practice.attempts}
+            {t('attempts solved without help')}
+          </p>
         </div>
         <ChevronRight size={18} />
       </button>
@@ -143,7 +149,7 @@
           ])}
         >
           <Shuffle size={19} /><span class="grow text-left">
-            {currentMix.lines.length > 1 ? 'Mixed drill' : 'Drill'} · {currentMix.family}
+            {t(currentMix.lines.length > 1 ? 'Mixed drill' : 'Drill')} · {t(currentMix.family)}
           </span><ChevronRight size={18} />
         </button>
       {/if}
@@ -151,9 +157,11 @@
         {t('Prioritize missed variations')}<input type="checkbox" bind:checked={prioritize} />
       </label>
       <p>
-        {prioritize
-          ? 'Missed lines come up more often in mixed drills.'
-          : 'Mixed drills shuffle evenly. We’ll still track missed lines here.'}
+        {t(
+          prioritize
+            ? 'Missed lines come up more often in mixed drills.'
+            : 'Mixed drills shuffle evenly. We’ll still track missed lines here.'
+        )}
       </p>
     </section>
     <section class="page-card">
@@ -164,12 +172,12 @@
           <div class="flex items-center gap-3">
             <button class="game" onclick={() => reviewGame(g)}>
               <div class="grow text-left">
-                <strong>{g.side === 'w' ? 'White' : 'Black'} · {g.result}</strong>
+                <strong>{t(g.side === 'w' ? 'White' : 'Black')} · {t(g.result)}</strong>
                 <p>
-                  {new Date(g.date).toLocaleDateString()} · {g.free
-                    ? 'Free play'
-                    : g.line.family}{#if count}
-                    · {count} to revisit{/if}
+                  {new Date(g.date).toLocaleDateString(locale.code)} · {t(
+                    g.free ? 'Free play' : g.line.family
+                  )}{#if count}
+                    · {count} {t('to revisit')}{/if}
                 </p>
               </div>
               <span class="link">{t('Review')}</span>
@@ -193,8 +201,8 @@
             {@attach tip(['Drill again', 'Repeat this line from move one.'])}
           >
             <div class="grow text-left">
-              <strong>{l.title === 'Starting position' ? l.family : l.title}</strong>
-              <p>{l.title === 'Starting position' ? l.code : l.family}</p>
+              <strong>{t(l.title === 'Starting position' ? l.family : l.title)}</strong>
+              <p>{t(l.title === 'Starting position' ? l.code : l.family)}</p>
             </div>
             {n}× <RotateCcw size={16} />
           </button>

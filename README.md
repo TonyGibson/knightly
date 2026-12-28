@@ -51,9 +51,9 @@ The 28 guided lines have original explanations for the recommended side. Other l
 
 Use the globe in the header or **Settings → Language**. **Automatic** follows the first supported entry in the browser’s language preferences, falling back to English. Search by native name, translated name, English name or language code. Manual choices are saved with the other preferences in this browser.
 
-The home screen and core controls have 39 language options. Some interface text and coaching remain in English. Where the browser offers its on-device Translator API, the language menu can also download a model for additional text. Knightly keeps the original English when translation fails or changes recognized moves, squares or numbers. Opening names, notation and stored progress use the original data.
+Knightly offers English and 38 additional locales. Each locale has core navigation in `src/lib/messages.json` and a matching file in `src/lib/locales/` for the trainer, opening library, lessons, practice and review. Only the selected language pack loads. Translation runs locally from those files without a browser translation model or an external translation service. The packs include hand-written chess terminology and machine-assisted translations prepared offline with [MADLAD-400](https://huggingface.co/google/madlad400-3b-mt) and [Paar English to Marathi](https://huggingface.co/udgamlabs/Paar-en-mr). Some proper names and unrecognized commentary may appear in English.
 
-To contribute a language, add a locale to `src/lib/messages.json` using the same English keys as the other languages. Keep `t()` calls in the display layer so that changing languages leaves chess logic and saved data intact. Run `npm test` and, with the dev server running, `node scripts/languages.mjs`.
+To contribute, edit the corresponding English key in the language files. For a new locale, add both files’ sets of keys. Keep `t()` calls in the display layer so that changing languages preserves chess notation, game state and saved data. Run `npm test` and, with the dev server running, `node scripts/languages.mjs`.
 
 ## Practice
 

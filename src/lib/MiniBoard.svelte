@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import type { Chess, Color, Move } from 'chess.js';
   import Piece from './Piece.svelte';
   let {
@@ -9,7 +10,7 @@
   }: { squares: ReturnType<Chess['board']>[number]; side: Color; move?: Move; label: string } = $props();
 </script>
 
-<div class="mini" role="img" aria-label={label}>
+<div class="mini" role="img" aria-label={t(label)}>
   {#each squares as piece, i}
     {const index = $derived(side === 'b' ? 63 - i : i)}
     {const square = $derived('abcdefgh'[index % 8] + (8 - Math.floor(index / 8)))}

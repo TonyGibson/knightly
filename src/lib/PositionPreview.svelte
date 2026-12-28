@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import type { Snippet } from 'svelte';
   import { Chess, type Color } from 'chess.js';
   import MiniBoard from './MiniBoard.svelte';
@@ -64,7 +65,7 @@
     {/if}
   </div>
   <div class="description">{@render children()}</div>
-  <div class="moves" role="group" aria-label="Preview a move">
+  <div class="moves" role="group" aria-label={t('Preview a move')}>
     {#each Array(Math.ceil(moves.length / 2)) as _, turn}
       <div class="pair">
         <span>{turn + 1}.</span>

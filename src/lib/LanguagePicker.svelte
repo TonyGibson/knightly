@@ -63,22 +63,14 @@
       <p role="status">{t('No matching language.')}</p>
     {/each}
   </div>
-  {#if locale.code !== 'en'}
+  {#if locale.status === 'loading'}
+    <progress aria-label={t('Download translation')}></progress>
+  {:else if locale.status === 'failed'}
     <div class="status" role="status">
-      {#if locale.status === 'ready'}
-        {t('On-device translation is on for extra text. Some chess terms stay in English.')}
-      {:else if locale.status === 'loading'}
-        <progress aria-label="Downloading language"></progress> Preparing translation…
-      {:else}
-        <span>{t('Some text remains in English.')}</span>
-        {#if locale.status === 'available' || locale.status === 'failed'}
-          <button class="link" onclick={() => activate(locale.code, true)}>
-            <Download size={16} />{locale.status === 'failed'
-              ? 'Retry download'
-              : t('Download translation')}
-          </button>
-        {/if}
-      {/if}
+      <span>{t('Some text remains in English.')}</span>
+      <button class="link" onclick={() => activate(locale.code)}>
+        <Download size={16} />{t('Download translation')}
+      </button>
     </div>
   {/if}
 </div>

@@ -34,7 +34,10 @@
         <MiniBoard squares={example.board().flat()} side="w" label={set.name} />
         <span>
           <small>
-            {resume(set.name) ? 'Resume · ' : ''}{clean} of {set.positions.length} without hints
+            {t(resume(set.name) ? 'Resume · ' : '')}{clean}
+            {t('of')}
+            {set.positions.length}
+            {t('without hints')}
           </small>
           <strong>{t(set.name)}</strong>{t(set.plan)}
         </span><ChevronRight size={17} />
@@ -54,7 +57,7 @@
     <button class="start" onclick={puzzles} disabled={!count}>
       <span class="icon-box"><Puzzle size={34} /></span>
       <span>
-        <small>{count} positions</small><strong>{t('Endgame puzzles')}</strong>{t(
+        <small>{count} {t('positions')}</small><strong>{t('Endgame puzzles')}</strong>{t(
           'Test yourself in five positions from real games.'
         )}
       </span><ChevronRight size={17} />

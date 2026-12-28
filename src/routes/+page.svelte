@@ -1097,7 +1097,11 @@
       : t(screen)}</title
   ><meta
     name="description"
-    content="Learn chess openings, practice with a bot and explore your moves with Stockfish."
+    content={locale.code === 'en'
+      ? 'Learn chess openings, practice with a bot and explore your moves with Stockfish.'
+      : t(
+          'Knightly helps you learn openings, spot tactics and play better games. Get feedback after every move and see what you could try instead.'
+        )}
   />
 </svelte:head>
 <svelte:window onkeydown={keypress} />
@@ -1165,7 +1169,7 @@
           'Daily streak',
           'Consecutive days you’ve opened Knightly. View your training history.'
         ])}
-        aria-label={streak + ' day streak'}
+        aria-label={t(streak + ' day streak')}
         onclick={() => navigate('Progress')}
       >
         <Flame size={19} fill="#ffab42" stroke="#ed802c" />{streak}<span>
@@ -1197,10 +1201,12 @@
       </button>
       <button
         class="icon"
-        aria-label={settings.sound ? 'Mute sound' : 'Enable sound'}
+        aria-label={t(settings.sound ? 'Mute sound' : 'Enable sound')}
         {@attach tip([
           settings.sound ? 'Mute sound' : 'Enable sound',
-          'Turn move and capture sounds ' + (settings.sound ? 'off.' : 'on.')
+          locale.code === 'en'
+            ? 'Turn move and capture sounds ' + (settings.sound ? 'off.' : 'on.')
+            : 'Move sounds'
         ])}
         onclick={() => {
           settings.sound = !settings.sound;
@@ -1260,7 +1266,7 @@
         ])}
         onclick={() => (panel = 'Position evaluation')}
       >
-        {#if estimate && !estimate.mate && !over}<strong>{formatEval(estimate, game)}</strong>{/if}
+        {#if estimate && !estimate.mate && !over}<strong>{t(formatEval(estimate, game))}</strong>{/if}
         <span>{t(advantage)}</span><Info size={14} />
       </button>
       <div class="board-tools">
@@ -1329,10 +1335,10 @@
           ])}
         >
           <History size={15} />{t('Reviewing ·')}
-          {currentLabel}<CornerUpLeft size={14} />
+          {t(currentLabel)}<CornerUpLeft size={14} />
         </button>
       {:else if selection}
-        <span class={['selection', { warning: selectionWarning }]} role="status">{selection}</span>
+        <span class={['selection', { warning: selectionWarning }]} role="status">{t(selection)}</span>
       {:else if mistake}
         <span class="turn try-again" role="status"><RotateCcw size={15} />{t('Try again')}</span>
       {:else if soundAlternative}
@@ -1457,7 +1463,7 @@
             'Who’s ahead?',
             'A longer section favors that color. The center line marks an even position.'
           ])}
-          aria-label={'Position evaluation · ' + advantage}
+          aria-label={t('Position evaluation · ' + advantage)}
           onclick={() => (panel = 'Position evaluation')}
         >
           <span style:height={whiteShare + '%'}></span>
@@ -1494,9 +1500,11 @@
           onclick={() => openLibrary()}
         >
           <span>
-            {activeMix?.family ??
-              detected?.family ??
-              (mode === 'Explore' ? 'Free exploration' : 'Open game')}
+            {t(
+              activeMix?.family ??
+                detected?.family ??
+                (mode === 'Explore' ? 'Free exploration' : 'Open game')
+            )}
           </span><ChevronDown size={21} />
         </button>
         <button
@@ -1517,7 +1525,7 @@
             <strong>{t('Mixed variations')}</strong>
           {:else}
             {#if displayed}<span>{displayed.code}</span>{/if}
-            <strong>{displayed?.title ?? 'Choose an opening'}</strong>
+            <strong>{t(displayed?.title ?? 'Choose an opening')}</strong>
           {/if}
           <ChevronDown size={15} />
         </button>
@@ -1535,7 +1543,7 @@
             ])}
           >
             <CornerUpLeft size={16} />{t('Back to')}
-            {saved.mode === 'Drill' ? 'drill' : 'lesson'}
+            {t(saved.mode === 'Drill' ? 'drill' : 'lesson')}
           </button>
         </div>
       {:else}
@@ -1572,9 +1580,9 @@
           <div>
             <div class="feedback-heading">
               <h3 class={{ warn: feedback?.bad }}>
-                {#if archive}<History size={16} />{t('Game review ·')} {currentLabel}
-                {:else if reviewing}<History size={16} />{t('Reviewing ·')} {currentLabel}
-                {:else if completed}{over ? endText() : 'Line complete!'}
+                {#if archive}<History size={16} />{t('Game review ·')} {t(currentLabel)}
+                {:else if reviewing}<History size={16} />{t('Reviewing ·')} {t(currentLabel)}
+                {:else if completed}{t(over ? endText() : 'Line complete!')}
                 {:else if over}{t(endText())}
                 {:else if finished}{t('Game ended')}
                 {:else if attemptedMove}
@@ -1586,9 +1594,9 @@
                   {:else if busy}
                     {t('Checking')} {attemptedMove.san}…
                   {:else}
-                    <GitBranch size={17} />{attemptedMove.san} · {otherOpening
-                      ? 'Different opening'
-                      : 'Different line'}
+                    <GitBranch size={17} />{attemptedMove.san} · {t(
+                      otherOpening ? 'Different opening' : 'Different line'
+                    )}
                   {/if}
                 {:else if feedback}{t(feedback.title)}
                 {:else if busy}{t('Thinking…')}
@@ -1609,7 +1617,7 @@
                     ])}
                   >
                     <CirclePlay size={16} />{t('Watch')}
-                    {replay.moves[1]?.san ?? 'move'}
+                    {replay.moves[1]?.san ?? t('move')}
                   </button>
                 {/if}
                 {#if attemptedMove && !busy}
@@ -1641,30 +1649,32 @@
                       size={14}
                       fill="currentColor"
                     />{/if}
-                  {attemptedMove
-                    ? 'Stockfish · '
-                    : (completed || over) && feedback.played
-                      ? feedback.played + ' · '
-                      : ''}{t(feedback.grade)}
+                  {t(
+                    attemptedMove
+                      ? 'Stockfish · '
+                      : (completed || over) && feedback.played
+                        ? feedback.played + ' · '
+                        : ''
+                  )}{t(feedback.grade)}
                 </b>
-                <span>{feedback.change}</span>
+                <span>{t(feedback.change)}</span>
               </button>
             {/if}
             {#if !atResult || settings.betweenGameTips}
               <p dir="auto">
                 {#if attemptedMove}
                   {#if feedback?.bad}
-                    {#if departure}<strong>{departure.title}.</strong>{/if}
+                    {#if departure}<strong>{t(departure.title)}.</strong>{/if}
                     {t(feedback.consequence || feedback.text)}
                   {:else if soundAlternative}
-                    {#if departure}<strong>{departure.title}.</strong> {t(departure.idea)}
+                    {#if departure}<strong>{t(departure.title)}.</strong> {t(departure.idea)}
                     {:else}{t(purpose(attemptedMove))}{/if}
-                  {:else}{feedback?.text}{/if}
+                  {:else}{t(feedback?.text)}{/if}
                   {#if !busy}
                     <span class="lesson-plan">
                       {#if mode === 'Learn' && expected}
                         {#if otherOpening}
-                          <strong>{line.family} · Play {expected.san}.</strong>
+                          <strong>{t(line.family)} {t('· Play')} {expected.san}.</strong>
                         {:else}
                           <strong>{t('This line uses')} {expected.san}.</strong>
                         {/if}
@@ -1673,55 +1683,60 @@
                         <strong>{t('Try another move for')} {t(colorName(side))}.</strong>
                       {:else}
                         {t('Find the move in')}
-                        {t(mixing ? 'your mix' : 'this drill')} from the same position.
+                        {t(mixing ? 'your mix' : 'this drill')}
+                        {t('from the same position.')}
                       {/if}
                     </span>
                   {/if}
                 {:else if archive}{t(reviewText)}
-                  {feedback?.text ?? 'Step through the game or try another move on the board.'}
+                  {t(feedback?.text ?? 'Step through the game or try another move on the board.')}
                 {:else if reviewing}{t(reviewText)}
                   {#if feedback?.book}{t('This is a book move.')}{/if}
                   {#if !ply}{t('Step forward to replay the moves.')}{/if}
-                {:else if completed && over}{line.title} complete. {feedback?.text ??
-                    'Replay the pattern from memory.'}
-                {:else if completed}{line.title} complete. {mixed
-                    ? 'Ready for a new variation?'
-                    : 'Drill it from memory or play on.'}
-                {:else if over || finished}{feedback?.text ??
-                    'Step through your moves or explore another continuation.'}
+                {:else if completed && over}{t(line.title)}
+                  {t('complete.')}
+                  {t(feedback?.text ?? 'Replay the pattern from memory.')}
+                {:else if completed}{t(line.title)}
+                  {t('complete.')}
+                  {t(mixed ? 'Ready for a new variation?' : 'Drill it from memory or play on.')}
+                {:else if over || finished}{t(
+                    feedback?.text ?? 'Step through your moves or explore another continuation.'
+                  )}
                 {:else if feedback}
                   {#if guided && feedback.book && !feedback.retry && ourTurn && mode === 'Learn'}{t(note)}
                   {:else if mode === 'Drill' && feedback.book && !feedback.retry && ourTurn}
                     <strong>{moves[ply - 1]}</strong> · {t(reviewText)}
                     {#if recognized && recognized.at >= ply - 1}{t('You’re in the')}
                       <strong>
-                        {recognized.title}
+                        {t(recognized.title)}
                       </strong>.{/if}
                     {t('How do you respond?')}
                   {:else}{t(feedback.text)}{/if}
                 {:else if playout && !ourTurn}{t('Stockfish is choosing a reply.')}
                 {:else if playout}{t('Keep playing as')}
-                  {t(colorName(side))}. Return to your original position whenever you’re ready.
+                  {t(colorName(side))}. {t('Return to your original position whenever you’re ready.')}
                 {:else if !ourTurn}{t('Step forward or open Explore to try a different reply.')}
                 {:else if mode === 'Learn'}{t(note)}
                 {:else if mixing}
-                  {#if blind}{t('Play as Black. The bot mixes')} {currentMix.lines.length} lines.
-                  {:else}{t('Play')} <strong>{line.title}</strong> as White.{/if}
+                  {#if blind}{t('Play as Black. The bot mixes')} {currentMix.lines.length} {t('lines.')}
+                  {:else}{t('Play')} <strong>{t(line.title)}</strong> {t('as White.')}{/if}
                   {t('Any continuation in this mix counts.')}
                 {:else if mode === 'Drill'}{t('Play the')}
-                  {colorName(side).toLowerCase()} moves from memory. Use a hint if you get stuck.
+                  {t(colorName(side).toLowerCase())}
+                  {t('moves from memory. Use a hint if you get stuck.')}
                 {:else if mode === 'Explore'}{t(
                     'Move either side to try a new idea. Select an earlier move to explore a different line.'
                   )}
                 {:else if free}{t('You’re playing as')}
-                  {t(colorName(side))}. I’ll review each move and point out threats.
+                  {t(colorName(side))}. {t('I’ll review each move and point out threats.')}
                 {:else}{t('Play the opening as')}
-                  {t(colorName(side))}. Stockfish will follow the line until you deviate, then play
-                  freely.{/if}
+                  {t(colorName(side))}. {t(
+                    'Stockfish will follow the line until you deviate, then play freely.'
+                  )}{/if}
               </p>
             {/if}
             {#if evaluation && mode === 'Explore' && !archive}<small>
-                Stockfish 19 · {evaluation}{engineMove ? ' · Best ' + engineMove.san : ''}
+                Stockfish 19 · {t(evaluation)}{t(engineMove ? ' · Best ' + engineMove.san : '')}
               </small>{/if}
             {#if alternative && (!feedback || (feedback.book && !feedback.retry))}
               <button
@@ -1732,8 +1747,8 @@
                 }}
               >
                 <GitBranch size={15} />
-                {t('What if')}
-                {colorName(other(side))} plays {alternative.moves[ply - 1]}? <ArrowUpRight size={15} />
+                {t(side === 'b' ? 'What if White plays' : 'What if Black plays')}
+                {alternative.moves[ply - 1]}? <ArrowUpRight size={15} />
               </button>
             {/if}
           </div>
@@ -1742,11 +1757,9 @@
           {#if !archive && !reviewing && !finished && !completed && !over && ourTurn}
             <button
               class="secondary quick-undo"
-              aria-label={mistake
-                ? 'Retry this position'
-                : attemptedMove
-                  ? 'Resume training'
-                  : 'Undo move'}
+              aria-label={t(
+                mistake ? 'Retry this position' : attemptedMove ? 'Resume training' : 'Undo move'
+              )}
               disabled={busy || (!attemptedMove && undoDisabled)}
               onclick={() => {
                 if (attemptedMove) {
@@ -1879,9 +1892,9 @@
             </button>
           {:else if busy && !ourTurn}
             <div class="replying" role="status">
-              <span></span>{feedback?.grade
-                ? colorName(game.turn()) + ' is replying…'
-                : 'Analyzing your move…'}
+              <span></span>{t(
+                feedback?.grade ? colorName(game.turn()) + ' is replying…' : 'Analyzing your move…'
+              )}
             </div>
           {:else if !ourTurn}
             {#if playout}<button class="secondary" onclick={back}><CornerUpLeft />{t('Return')}</button>
@@ -1936,7 +1949,7 @@
                 {@attach tip([l.family, l.title + ' · Play ' + san + ' on the board.'])}
                 onclick={() => play(asSan(game, san)!)}
               >
-                {san} <span>{ply < 2 ? l.family : l.title}</span>
+                {san} <span>{t(ply < 2 ? l.family : l.title)}</span>
               </button>
             {/each}
           </div>
@@ -1949,7 +1962,10 @@
                 {t('Next mistake')}
                 <ChevronRight size={15} />
               </button>
-            {:else}<span>{Math.ceil(moves.length / 2)} {moves.length > 2 ? 'moves' : 'move'}</span>{/if}
+            {:else}<span>
+                {Math.ceil(moves.length / 2)}
+                {t(moves.length > 2 ? 'moves' : 'move')}
+              </span>{/if}
           {:else if playout}
             {#if canRetry}
               <button class="link" onclick={retryHere}>
@@ -1969,7 +1985,7 @@
               )}
               onclick={retryHere}
             >
-              <ListRestart size={16} />{mode === 'Play' ? 'Play from here' : 'Retry from here'}
+              <ListRestart size={16} />{t(mode === 'Play' ? 'Play from here' : 'Retry from here')}
             </button>
           {:else if reviewing}
             <span>{t('Latest ·')} {moveLabel(timeline.at(-1)!, moves.length)}</span>
@@ -1994,9 +2010,9 @@
             <span class="line-progress">
               <progress value={ply} max={line.moves.length} aria-label={t('Line progress')}></progress>
               {t('Move')}
-              {Math.min(Math.floor(ply / 2) + 1, Math.ceil(line.moves.length / 2))} of {Math.ceil(
-                line.moves.length / 2
-              )}
+              {Math.min(Math.floor(ply / 2) + 1, Math.ceil(line.moves.length / 2))}
+              {t('of')}
+              {Math.ceil(line.moves.length / 2)}
             </span>
           {:else if mode === 'Play'}
             <button class="link" onclick={() => (panel = 'New game')}>{t('New game')}</button>
@@ -2162,7 +2178,7 @@
         style:--light={palettes[settings.palette][0]}
         style:--dark={palettes[settings.palette][1]}
       >
-        {#if error}<p role="alert">{error}</p>{/if}
+        {#if error}<p role="alert">{t(error)}</p>{/if}
         <Library
           {book}
           {choose}
@@ -2343,15 +2359,17 @@
         {#each modes as item}
           <div class="guide-row">
             <item.icon size={18} /><strong>{t(item.label)}</strong><span>
-              {modeHelp(item.label, item.help)}
+              {t(modeHelp(item.label, item.help))}
             </span>
           </div>
         {/each}
         <h4>{t('Understand the position')}</h4>
         <p>
-          <b>{t('Hint')}</b> highlights your piece in blue. <b>{t('Show move')}</b> adds a green arrow.
-          Use
-          <b>{t('Explain position')}</b> under the board to inspect attacks, compare moves and preview a plan.
+          <b>{t('Hint')}</b>
+          {t('highlights your piece in blue.')} <b>{t('Show move')}</b>
+          {t('adds a green arrow. Use')}
+          <b>{t('Explain position')}</b>
+          {t('under the board to inspect attacks, compare moves and preview a plan.')}
         </p>
         <p>
           {t(
@@ -2360,24 +2378,33 @@
         </p>
         <h4>{t('Mixed drills')}</h4>
         <p>
-          {t('Choose an opening and use')} <b>{t('Mix lines')}</b> to shuffle variations. As White, you
-          see the variation from move one. As Black, you see its name as soon as the moves identify it.
-          Any continuation in your set counts. A good move outside the set leaves your score unchanged. A
-          red × flags an inaccuracy, mistake or blunder outside the line. Select
-          <b>{t('Progress')}</b> to revisit your missed lines.
+          {t('Choose an opening and use')} <b>{t('Mix lines')}</b>
+          {t(
+            'to shuffle variations. As White, you see the variation from move one. As Black, you see its name as soon as the moves identify it. Any continuation in your set counts. A good move outside the set leaves your score unchanged. A red × flags an inaccuracy, mistake or blunder outside the line. Select'
+          )}
+          <b>{t('Progress')}</b>
+          {t('to revisit your missed lines.')}
         </p>
         <h4>{t('Read the moves')}</h4>
         <p>
-          {t('Each row shows White on the left and Black on the right.')} <b>3… Bf5</b> means Black moved
-          a bishop to f5 on move three. Select any move to review it, then use
-          <b>{t('Back to latest')}</b> to resume.
+          {t('Each row shows White on the left and Black on the right.')} <b>3… Bf5</b>
+          {t('means Black moved a bishop to f5 on move three. Select any move to review it, then use')}
+          <b>{t('Back to latest')}</b>
+          {t('to resume.')}
         </p>
         <p>
-          <b>{t('K')}</b> king · <b>{t('Q')}</b> queen · <b>{t('R')}</b> rook · <b>{t('B')}</b> bishop ·
+          <b>{t('K')}</b>
+          {t('king ·')} <b>{t('Q')}</b>
+          {t('queen ·')} <b>{t('R')}</b>
+          {t('rook ·')} <b>{t('B')}</b>
+          {t('bishop ·')}
           <b>{t('N')}</b>
-          knight. A pawn move starts with a lowercase file letter. <b>×</b> or <b>x</b> means capture,
+          {t('knight. A pawn move starts with a lowercase file letter.')} <b>×</b>
+          {t('or')} <b>x</b>
+          {t('means capture,')}
           <b>+</b>
-          means check and <b>{t('O-O')}</b> means castle kingside.
+          {t('means check and')} <b>{t('O-O')}</b>
+          {t('means castle kingside.')}
         </p>
         <p>
           {t(
@@ -2391,13 +2418,13 @@
         </p>
         <h4>{t('Shortcuts')}</h4>
         {#each [['←  →', 'Previous or next move'], ['Home  End', 'First or latest position'], ['F', 'Flip board'], ['A', 'Toggle attacks'], ['H', 'Highlight the piece to move'], ['I', 'Explain the position'], ['Esc', 'Dismiss help, exit focus or return'], ['?', 'Open this guide']] as row}
-          <div class="shortcut"><span>{row[1]}</span><kbd>{row[0]}</kbd></div>
+          <div class="shortcut"><span>{t(row[1])}</span><kbd>{row[0]}</kbd></div>
         {/each}
       </div>
     {:else if panel === 'Position evaluation'}
       <div class="scrollbox analysis-info">
-        <h4>Current board · Stockfish 19</h4>
-        <h3>{t(advantage)} {estimate && !estimate.mate && !over ? formatEval(estimate, game) : ''}</h3>
+        <h4>{t('Current board · Stockfish 19')}</h4>
+        <h3>{t(advantage)} {t(estimate && !estimate.mate && !over ? formatEval(estimate, game) : '')}</h3>
         <p>
           {t(
             'Positive scores favor White. Negative scores favor Black, even when you flip the board. A score of −1.00 means Black has an advantage worth roughly one pawn.'
@@ -2405,8 +2432,8 @@
         </p>
         {#if feedback?.grade}
           {#if departure}
-            <h4>{departure.code} · Your move</h4>
-            <h3>{departure.title}</h3>
+            <h4>{departure.code} {t('· Your move')}</h4>
+            <h3>{t(departure.title)}</h3>
             <p><strong>{departure.order}</strong></p>
             <p>
               {t(departure.idea)}
@@ -2421,12 +2448,12 @@
               </button>{/if}
             <h4>{t('Your training line')}</h4>
             <h3>
-              {line.family}{#if displayed}
-                · {displayed.title}{/if}
+              {t(line.family)}{#if displayed}
+                · {t(displayed.title)}{/if}
             </h3>
             {#if mode === 'Learn'}<p>{t(note)}</p>{/if}
           {:else}<h4>{t(feedback.title)}</h4>{/if}
-          <h3>{t(feedback.grade)} · {feedback.change}</h3>
+          <h3>{t(feedback.grade)} · {t(feedback.change)}</h3>
           {#if feedback.swing}<p>{t(feedback.swing)}</p>{/if}
           {#if feedback.text}<p>{t(feedback.text)}</p>{/if}
           <p>
@@ -2486,7 +2513,7 @@
       <div class="flex gap-3">
         {#each palettes as pair, i}
           <button
-            aria-label={['Lavender', 'Sage', 'Wood', 'Slate'][i]}
+            aria-label={t(['Lavender', 'Sage', 'Wood', 'Slate'][i])}
             aria-pressed={settings.palette === i}
             {@attach tip([['Lavender', 'Sage', 'Wood', 'Slate'][i]])}
             class={['swatch', { active: i === settings.palette }]}
@@ -2544,7 +2571,7 @@
           {t('Guided lines include original coaching. Other lines use position-based tips and the')}
           <a href="https://github.com/lichess-org/chess-openings" target="_blank" rel="noreferrer">
             {t('Lichess opening database (CC0)')}
-          </a>. Names follow exact move order.
+          </a>. {t('Names follow exact move order.')}
         </p>
         <p>
           {t(
@@ -2557,7 +2584,7 @@
         <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noreferrer">
           {t('Stockfish contributors ↗')}
         </a>
-        <a href="/engine/Copying.txt" target="_blank">{t('GNU GPL v3 ↗')}</a>
+        <a href="/engine/Copying.txt" target="_blank">GNU GPL v3 ↗</a>
       </div>
     {:else if panel === 'Training side'}
       {@render sides()}
@@ -2590,7 +2617,7 @@
         <div class="grid gap-3">
           <button class="primary" onclick={() => start(line, 'Play', newSide)}>
             {t('Practice')}
-            {line.family}
+            {t(line.family)}
             <ArrowRight />
           </button>
           <button
@@ -2606,8 +2633,8 @@
         </div>
         <p class="muted mt-4">
           {t('In opening practice the bot follows')}
-          {blind ? (recognized?.title ?? 'the current line') : line.title} until you leave the line. Then it
-          plays freely.
+          {t(blind ? (recognized?.title ?? 'the current line') : line.title)}
+          {t('until you leave the line. Then it plays freely.')}
         </p>
       {/if}
     {/if}

@@ -28,7 +28,7 @@
     >
       <Icon size={17} />
       <span>
-        {t(group.name)}{#if details[i]}<small>{details[i]}</small>{/if}
+        {t(group.name)}{#if details[i]}<small>{t(details[i])}</small>{/if}
       </span>
       <ChevronRight size={14} />
     </button>

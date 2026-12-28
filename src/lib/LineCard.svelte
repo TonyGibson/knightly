@@ -91,11 +91,11 @@
   );
 </script>
 
-<article aria-label={title}>
+<article aria-label={t(title)}>
   <PositionPreview moves={line.moves} {side} startAt={review?.lastMissPly ?? previewAt}>
     <div class="meta">
       <i class={{ black: side === 'b' }}></i>
-      {t(side === 'w' ? 'White' : 'Black')} · {subtitle}
+      {t(side === 'w' ? 'White' : 'Black')} · {t(subtitle)}
     </div>
     <h3>
       {#if familyInfo}
@@ -104,14 +104,14 @@
           onclick={familyInfo.browse}
           {@attach tip(['Browse ' + line.family, 'See all variations and training options.'])}
         >
-          {title}<ChevronRight size={17} />
+          {t(title)}<ChevronRight size={17} />
         </button>
-      {:else}{title}{/if}
+      {:else}{t(title)}{/if}
     </h3>
     {#if goal}<p>{t(goal)}</p>{/if}
     {#if review}
       <div class="details misses">
-        <span class="miss-count">{review.misses} {review.misses === 1 ? 'miss' : 'misses'}</span>
+        <span class="miss-count">{review.misses} {t(review.misses === 1 ? 'miss' : 'misses')}</span>
         {#if review.lastMissPly !== undefined}
           <span>{t('Last miss on move')} {Math.floor(review.lastMissPly / 2) + 1}</span>
         {/if}
@@ -120,14 +120,16 @@
       <div class="details">
         {#if familyInfo}
           <span>
-            {familyInfo.guided ? familyInfo.guided + ' guided · ' : ''}{familyInfo.count}
-            {familyInfo.count === 1 ? 'line' : 'lines'}
+            {t(familyInfo.guided ? familyInfo.guided + ' guided · ' : '')}{familyInfo.count}
+            {t(familyInfo.count === 1 ? 'line' : 'lines')}
           </span>
         {/if}
         {#if completed}
           <small>
             <CheckCircle2 size={14} />
-            {familyInfo?.guided ? completed + ' / ' + familyInfo.guided : 'Completed ' + completed + '×'}
+            {t(
+              familyInfo?.guided ? completed + ' / ' + familyInfo.guided : 'Completed ' + completed + '×'
+            )}
           </small>
         {/if}
       </div>

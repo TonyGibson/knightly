@@ -128,11 +128,11 @@
         >
           <span class="number"><Shuffle size={16} /></span>
           <span>
-            {t('Mixed drill')}<small>{pool.lines.length} lines · {t(label(color))}</small>
+            {t('Mixed drill')}<small>{pool.lines.length} {t('lines ·')} {t(label(color))}</small>
           </span><ChevronRight size={15} />
         </button>
       {/if}
-      <div class="sub">{mode === 'Drill' ? 'Drill one line' : 'Learn one line'}</div>
+      <div class="sub">{t(mode === 'Drill' ? 'Drill one line' : 'Learn one line')}</div>
       {#each pool.lines.slice(0, limit) as l, i}
         {const active = $derived(
           !exploring &&
@@ -153,15 +153,15 @@
             {#if completed[key(l)]}<Check size={15} />{:else}{i + 1}{/if}
           </span>
           <span>
-            {l.title}<small>
+            {t(l.title)}<small>
               {l.code} · {Math.ceil(l.moves.length / 2)}
-              {l.moves.length > 2 ? 'moves' : 'move'}{#if completed[key(l)]}
+              {t(l.moves.length > 2 ? 'moves' : 'move')}{#if completed[key(l)]}
                 · {completed[key(l)]}×{/if}
             </small>
           </span>
         </button>
       {:else}
-        <p>{t('No lines for')} {t(label(color))} here. Browse openings to pick another side.</p>
+        <p>{t('No lines for')} {t(label(color))} {t('here. Browse openings to pick another side.')}</p>
       {/each}
       {#if limit < pool.lines.length}<button class="link more" onclick={() => (limit += 30)}>
           {t('More lines')}
@@ -181,7 +181,7 @@
       <button class="item" onclick={() => (gameMistakes ? practice('games') : review())}>
         <History size={17} /><span>
           {t(gameMistakes ? 'Retry mistakes' : 'Game history')}<small>
-            {gameMistakes ? gameMistakes + ' to revisit' : 'View your progress'}
+            {t(gameMistakes ? gameMistakes + ' to revisit' : 'View your progress')}
           </small>
         </span><ChevronRight size={14} />
       </button>
@@ -189,9 +189,9 @@
       {#each due as entry}
         <button class="item" onclick={() => choose(entry.l, entry.color, true)}>
           <RotateCcw size={15} /><span>
-            {entry.l.title}<small>
-              {entry.l.family} · {label(entry.color)} · {entry.misses}
-              {entry.misses === 1 ? 'miss' : 'misses'}
+            {t(entry.l.title)}<small>
+              {t(entry.l.family)} · {t(label(entry.color))} · {entry.misses}
+              {t(entry.misses === 1 ? 'miss' : 'misses')}
             </small>
           </span>
         </button>
@@ -214,13 +214,17 @@
           onfocus={() => preview(option.move)}
           onblur={() => preview()}
         >
-          <b>{option.move.san}</b><span>{option.label}<small>{describeMove(option.move)}</small></span>
+          <b>{option.move.san}</b><span>
+            {t(option.label)}<small>{t(describeMove(option.move))}</small>
+          </span>
         </button>
       {:else}
         <p>
-          {busy
-            ? 'Analyzing this position…'
-            : 'No further moves here. Step back in the history to try another idea.'}
+          {t(
+            busy
+              ? 'Analyzing this position…'
+              : 'No further moves here. Step back in the history to try another idea.'
+          )}
         </p>
       {/each}
     {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import { tick } from 'svelte';
   import { Check, ChevronDown, Search, X } from '@lucide/svelte';
   let {
@@ -17,13 +18,13 @@
     s
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[^a-z0-9]/g, '');
+      .replace(/[^\p{L}\p{N}]/gu, '');
   let results = $derived(
     [...featured, ...others].filter((name) =>
       query
         .trim()
         .split(/\s+/)
-        .every((q) => clean(name).includes(clean(q)))
+        .every((q) => clean(name).includes(clean(q)) || clean(t(name)).includes(clean(q)))
     )
   );
   async function show() {
@@ -81,7 +82,7 @@
   <button
     class="trigger"
     bind:this={trigger}
-    aria-label={'Practice opening · ' + value}
+    aria-label={t('Practice opening · ' + value)}
     aria-haspopup="listbox"
     aria-expanded={open}
     onclick={() => (open ? close() : show())}
@@ -93,7 +94,7 @@
       }
     }}
   >
-    <span>{value}</span><ChevronDown size={16} />
+    <span>{t(value)}</span><ChevronDown size={16} />
   </button>
   {#if open}
     <div class="popup">
@@ -102,8 +103,8 @@
         <input
           bind:this={field}
           role="combobox"
-          aria-label="Search practice openings"
-          placeholder="Search openings…"
+          aria-label={t('Search practice openings')}
+          placeholder={t('Search openings…')}
           autocomplete="off"
           aria-expanded="true"
           aria-autocomplete="list"
@@ -120,7 +121,7 @@
           onkeydown={keydown}
         />
         {#if query}<button
-            aria-label="Clear search"
+            aria-label={t('Clear search')}
             onclick={() => {
               query = '';
               cursor = 0;
@@ -131,13 +132,13 @@
             <X size={16} />
           </button>{/if}
       </div>
-      <div role="listbox" {id} aria-label="Opening families">
+      <div role="listbox" {id} aria-label={t('Opening families')}>
         {#each results as name, i}
           {#if !i || (featured.includes(results[i - 1]) && !featured.includes(name))}<div
               class="group"
               role="presentation"
             >
-              {featured.includes(name) ? 'Guided openings' : 'All openings'}
+              {t(featured.includes(name) ? 'Guided openings' : 'All openings')}
             </div>{/if}
           <button
             id={id + '-' + i}
@@ -147,9 +148,9 @@
             data-active={i === cursor}
             onclick={() => choose(name)}
           >
-            {name}{#if name === value}<Check size={16} />{/if}
+            {t(name)}{#if name === value}<Check size={16} />{/if}
           </button>
-        {:else}<p>No matching opening. Try a shorter name.</p>{/each}
+        {:else}<p>{t('No matching opening. Try a shorter name.')}</p>{/each}
       </div>
     </div>
   {/if}

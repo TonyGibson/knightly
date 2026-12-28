@@ -71,15 +71,15 @@
   class="reflection"
   bind:this={dialog}
   aria-labelledby={watching ? undefined : 'question-title'}
-  aria-label={watching ? 'Move replay' : undefined}
+  aria-label={watching ? t('Move replay') : undefined}
   oncancel={(e) => {
     e.preventDefault();
     done(false);
   }}
 >
   <div class="title">
-    <span>{q.played.san} · {q.feedback.grade}</span>
-    <strong>{q.feedback.change}</strong>
+    <span>{q.played.san} · {t(q.feedback.grade)}</span>
+    <strong>{t(q.feedback.change)}</strong>
     <button class="icon" aria-label={t('Close question')} onclick={() => done(false)}>
       <X size={19} />
     </button>
@@ -106,24 +106,28 @@
           play={() => {}}
         />
         <div class="caption">
-          {solved
-            ? describeMove(shown)
-            : replyFocus
-              ? 'After ' + q.played.san + ' · ' + player + ' to move'
-              : 'Before ' + q.played.san + ' · ' + player + ' to move'}
+          {t(
+            solved
+              ? describeMove(shown)
+              : replyFocus
+                ? 'After ' + q.played.san + ' · ' + player + ' to move'
+                : 'Before ' + q.played.san + ' · ' + player + ' to move'
+          )}
         </div>
       </div>
       <div class="explain">
         <h2 id="question-title" tabindex="-1" bind:this={heading}>
-          {solved
-            ? choice === q.correct
-              ? 'You spotted it!'
-              : choice
-                ? 'Look at ' + q.focus.san + ' again'
-                : 'Here’s the idea'
-            : q.feedback.grade === 'Inaccuracy'
-              ? 'Why was ' + q.played.san + ' inaccurate?'
-              : 'What did ' + q.played.san + ' miss?'}
+          {t(
+            solved
+              ? choice === q.correct
+                ? 'You spotted it!'
+                : choice
+                  ? 'Look at ' + q.focus.san + ' again'
+                  : 'Here’s the idea'
+              : q.feedback.grade === 'Inaccuracy'
+                ? 'Why was ' + q.played.san + ' inaccurate?'
+                : 'What did ' + q.played.san + ' miss?'
+          )}
         </h2>
         {#if !solved}
           <p>
@@ -145,13 +149,14 @@
             <p>{t(q.detail)}</p>
           </div>
           <p>
-            {#if !replyFocus && q.reply}{t('After')} <b>{q.played.san}</b>, {q.reply.color === 'w'
-                ? 'White'
-                : 'Black'} can play <b>{q.reply.san}</b>.{:else}{t('Stockfish prefers')}
+            {#if !replyFocus && q.reply}{t('After')} <b>{q.played.san}</b>, {t(
+                q.reply.color === 'w' ? 'White' : 'Black'
+              )}
+              {t('can play')} <b>{q.reply.san}</b>.{:else}{t('Stockfish prefers')}
               <b>{q.better.san}</b>
-              over
+              {t('over')}
               <b>{q.played.san}</b>.{/if}
-            {q.feedback.swing}
+            {t(q.feedback.swing)}
           </p>
           <div class="segmented" role="group" aria-label={t('Compare moves')}>
             <button aria-pressed={review === 'try'} onclick={() => (review = 'try')}>

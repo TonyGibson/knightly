@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from './i18n.svelte';
+  import { locale, t } from './i18n.svelte';
   import LineCard from './LineCard.svelte';
   import VariationGroups from './VariationGroups.svelte';
   import {
@@ -89,7 +89,7 @@
     return catalog
       .filter(
         ({ name, lines }) =>
-          simple(name).replaceAll(' ', '').includes(term) &&
+          [name, t(name)].some((s) => simple(s).replaceAll(' ', '').includes(term)) &&
           lines.some((l) => matchesFilters(l, sideFilter, firstMove))
       )
       .sort((a, b) => b.lines.length - a.lines.length)
@@ -125,7 +125,7 @@
     const lines = (curatedTab ? recommendations : all).filter((l) =>
       family ? inFamily(l, family) : matchesFilters(l, sideFilter, firstMove)
     );
-    return query.trim() ? searchLines(lines, query) : lines;
+    return query.trim() ? searchLines(lines, query, t) : lines;
   });
   let lessonSections = $derived(
     (collection === 'Essentials'
@@ -172,10 +172,10 @@
       aria-label={t('Search openings and moves')}
       type="search"
       placeholder={family
-        ? 'Search lines, ECO or moves…'
+        ? t('Search lines, ECO or moves…')
         : curatedTab
-          ? 'Search ' + collection.toLowerCase() + '…'
-          : 'Search openings, ECO or moves…'}
+          ? t('Search') + ' ' + t(collection).toLowerCase() + '…'
+          : t('Search openings, ECO or moves…')}
       bind:value={query}
       oninput={resetResults}
     />
@@ -194,13 +194,18 @@
     >
       <ArrowLeft size={16} />{t('All openings')}
     </button>
-    <h1>{family}</h1>
+    <h1>{t(family)}</h1>
     {#if goals[family]}<p>{t(goals[family])}</p>{/if}
     {#if familyLessons.length}
       <div class="completion">
         <progress value={finished} max={familyLessons.length} aria-label={t('Guided lines completed')}
         ></progress>
-        {finished} of {familyLessons.length} guided {familyLessons.length === 1 ? 'line' : 'lines'} completed
+        {finished}
+        {t('of')}
+        {familyLessons.length}
+        {t('guided')}
+        {t(familyLessons.length === 1 ? 'line' : 'lines')}
+        {t('completed')}
       </div>
     {/if}
   </section>
@@ -227,9 +232,9 @@
         <option value="w">{t('As White')}</option><option value="b">{t('As Black')}</option>
       </select>
       <button class="primary" disabled={!pool.lines.length} onclick={() => startMixed(pool)}>
-        <Shuffle size={17} />{pool.lines.length > 1
-          ? 'Mix ' + pool.lines.length + ' lines'
-          : 'Drill this line'}
+        <Shuffle size={17} />{t(
+          pool.lines.length > 1 ? 'Mix ' + pool.lines.length + ' lines' : 'Drill this line'
+        )}
       </button>
     </div>
   {/if}
@@ -254,7 +259,8 @@
       </div>
       <button class="primary" onclick={() => startMixed(guidedPool)}>
         <Shuffle size={17} />{t('Mix')}
-        {guidedPool.lines.length} defenses
+        {guidedPool.lines.length}
+        {t('defenses')}
       </button>
     </div>
   {/if}
@@ -262,7 +268,12 @@
   <section class="family-intro catalog-head" bind:this={catalogHead}>
     <div>
       <h1>{t('Openings')}</h1>
-      <p>{lessons.length} guided lessons · {book.length.toLocaleString()} book lines</p>
+      <p>
+        {lessons.length}
+        {t('guided lessons ·')}
+        {book.length.toLocaleString(locale.code)}
+        {t('book lines')}
+      </p>
     </div>
   </section>
   <div class="collections">
@@ -292,7 +303,7 @@
         <select bind:value={firstMove} aria-label={t('White’s first move')} onchange={resetResults}>
           <option value="">{t('Any first move')}</option>
           {#each firstMoves as [value, label]}
-            <option {value}>{value === 'other' ? 'Other moves' : '1.' + value + ' · ' + label}</option>
+            <option {value}>{t(value === 'other' ? 'Other moves' : '1.' + value + ' · ' + label)}</option>
           {/each}
         </select>
         <ChevronDown size={16} />
@@ -309,9 +320,9 @@
         {#if !query.trim() && !curatedTab}
           {const count = $derived(sections.reduce((n, s) => n + s.entries.length, 0))}
           {count}
-          {count === 1 ? 'opening' : 'openings'}
+          {t(count === 1 ? 'opening' : 'openings')}
         {:else}
-          {results.length.toLocaleString()} {results.length === 1 ? 'line' : 'lines'}
+          {results.length.toLocaleString(locale.code)} {t(results.length === 1 ? 'line' : 'lines')}
         {/if}
       </h2>
       <button class="link" onclick={clearFilters}><X size={15} />{t('Clear filters')}</button>
@@ -321,7 +332,7 @@
     <div class="shortcuts">
       {#each matchingFamilies as entry}
         <button class="secondary" onclick={() => browse(entry.name)}>
-          <LibraryBig size={17} /><span>{t('Browse')} {entry.name}</span><ChevronRight size={16} />
+          <LibraryBig size={17} /><span>{t('Browse')} {t(entry.name)}</span><ChevronRight size={16} />
         </button>
       {/each}
     </div>
@@ -378,7 +389,10 @@
     </p>
   {/if}
 {:else if otherLines.length}
-  {#if guided.length}<h2 class="more">{t('Book lines ·')} {otherLines.length.toLocaleString()}</h2>{/if}
+  {#if guided.length}<h2 class="more">
+      {t('Book lines ·')}
+      {otherLines.length.toLocaleString(locale.code)}
+    </h2>{/if}
   {#if otherLines.length > 12 && !query.trim()}
     <VariationGroups lines={otherLines} {cards} {done} />
   {:else}

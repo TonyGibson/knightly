@@ -102,7 +102,7 @@ export const simple = (s: string) =>
     .replace(/[\u0300-\u036f'’.-]/g, '')
     .trim();
 
-export function searchLines(lines: Line[], query: string) {
+export function searchLines(lines: Line[], query: string, translate?: (source: string) => string) {
   const cleaned = query
     .replace(/\b\d+\.+/g, ' ')
     .trim()
@@ -117,8 +117,12 @@ export function searchLines(lines: Line[], query: string) {
       return [{ l, primary: moves.startsWith(cleaned.toLowerCase()) }];
     }
     const family = simple(l.family);
-    const text = [family, simple(l.title), l.code.toLowerCase(), moves].join(' ');
-    const primary = family.replaceAll(' ', '').includes(phrase);
+    const localFamily = translate ? simple(translate(l.family)) : '';
+    const localTitle = translate ? simple(translate(l.title)) : '';
+    const text = [family, localFamily, simple(l.title), localTitle, l.code.toLowerCase(), moves].join(
+      ' '
+    );
+    const primary = [family, localFamily].some((s) => s.replaceAll(' ', '').includes(phrase));
     if (!primary && !words.every((w) => text.includes(w))) return [];
     return [{ l, primary }];
   });

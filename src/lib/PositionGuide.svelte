@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import { untrack } from 'svelte';
   import { Chess, type Color, type Move, type Square } from 'chess.js';
   import { ArrowLeft, ArrowRight, ScanSearch, ChevronRight, Lightbulb } from '@lucide/svelte';
@@ -172,13 +173,15 @@
 
 <div class="walk">
   <div class="summary">
-    <span>{view.isGameOver() ? 'Game over' : color(view.turn()) + ' to move'}</span>
+    <span>{t(view.isGameOver() ? 'Game over' : color(view.turn()) + ' to move')}</span>
     <span>
-      {balance === 0
-        ? 'Equal material'
-        : (balance > 0 ? 'White' : 'Black') + ' +' + Math.abs(balance) + ' material'}
+      {t(
+        balance === 0
+          ? 'Equal material'
+          : (balance > 0 ? 'White' : 'Black') + ' +' + Math.abs(balance) + ' material'
+      )}
     </span>
-    <span>{view.fen() === game.fen() ? score : 'Preview · game unchanged'}</span>
+    <span>{t(view.fen() === game.fen() ? score : 'Preview · game unchanged')}</span>
   </div>
   <div class="layout">
     <div class="diagram">
@@ -197,15 +200,16 @@
         onSelection={() => {}}
       />
       <div class="caption">
-        <ScanSearch size={16} />{#if frozen}Preview · select a square to inspect{:else}Tap any piece or
-          square to inspect it{/if}
+        <ScanSearch size={16} />{#if frozen}{t('Preview · select a square to inspect')}{:else}{t(
+            'Tap any piece or square to inspect it'
+          )}{/if}
       </div>
     </div>
     <div class="reader">
-      <div class="tabs" role="group" aria-label="Position tools">
+      <div class="tabs" role="group" aria-label={t('Position tools')}>
         {#each ['Last move', 'Inspect', 'Your try', 'Plan'] as name}
           {#if (name !== 'Last move' || last) && (name !== 'Your try' || attempt) && (name !== 'Plan' || !game.isGameOver())}
-            <button aria-pressed={tab === name} onclick={() => open(name as Tab)}>{name}</button>
+            <button aria-pressed={tab === name} onclick={() => open(name as Tab)}>{t(name)}</button>
           {/if}
         {/each}
       </div>
@@ -213,63 +217,70 @@
         {#if tab === 'Inspect'}
           {#if selected && info}
             <h3>
-              {info.piece ? color(info.color) + ' ' + names[info.piece.type] : 'Empty square'} · {selected}
+              {t(info.piece ? color(info.color) + ' ' + names[info.piece.type] : 'Empty square')} · {selected}
             </h3>
             {#if info.piece}
               <div class="tabs mini">
                 <button aria-pressed={!outgoing} onclick={() => (outgoing = false)}>
-                  Who targets it?
+                  {t('Who targets it?')}
                 </button>
-                <button aria-pressed={outgoing} onclick={() => (outgoing = true)}>What it covers</button>
+                <button aria-pressed={outgoing} onclick={() => (outgoing = true)}>
+                  {t('What it covers')}
+                </button>
               </div>
             {/if}
             {#if outgoing}
-              <p><b class="red">Attacks</b> {list(view, info.targets) || 'No enemy pieces'}</p>
+              <p><b class="red">{t('Attacks')}</b> {t(list(view, info.targets) || 'No enemy pieces')}</p>
               <p>
-                <b class="green">Guards</b>
-                {list(view, info.protectedSquares) || 'No friendly pieces'}
+                <b class="green">{t('Guards')}</b>
+                {t(list(view, info.protectedSquares) || 'No friendly pieces')}
               </p>
-              <p><b>Empty squares</b> {info.empty.join(', ') || 'None'}</p>
+              <p><b>{t('Empty squares')}</b> {t(info.empty.join(', ') || 'None')}</p>
             {:else}
               <p>
                 <b class="red">
-                  {info.piece ? 'Attacked by' : color(otherColor(info.color)) + ' controls'}
+                  {t(info.piece ? 'Attacked by' : color(otherColor(info.color)) + ' controls')}
                 </b>
-                {list(view, info.opponents) || 'None'}
+                {t(list(view, info.opponents) || 'None')}
               </p>
               <p>
-                <b class="green">{info.piece ? 'Defended by' : color(info.color) + ' controls'}</b>
-                {list(view, info.defenders) || 'None'}
+                <b class="green">{t(info.piece ? 'Defended by' : color(info.color) + ' controls')}</b>
+                {t(list(view, info.defenders) || 'None')}
               </p>
               {#if info.piece && info.color === view.turn()}
                 <p>
-                  <b>Legal destinations</b>
-                  {[...new Set(info.legal.map((m) => m.to))].join(', ') || 'No legal move'}
+                  <b>{t('Legal destinations')}</b>
+                  {t([...new Set(info.legal.map((m) => m.to))].join(', ') || 'No legal move')}
                 </p>
               {/if}
             {/if}
-            <small>Arrows show how pieces cover squares. A pinned piece may be unable to move.</small>
+            <small>
+              {t('Arrows show how pieces cover squares. A pinned piece may be unable to move.')}
+            </small>
             <button class="link" onclick={() => open('Inspect')}>
-              <ArrowLeft size={14} />All targets on the current board
+              <ArrowLeft size={14} />{t('All targets on the current board')}
             </button>
           {:else}
-            <h3>{view.isCheck() ? 'The king is in check' : 'What’s under attack?'}</h3>
+            <h3>{t(view.isCheck() ? 'The king is in check' : 'What’s under attack?')}</h3>
             {#each [atRisk, canAttack] as pieces, i}
               <div>
                 <b class={i ? 'green' : 'red'}>
-                  {color(i ? otherColor(view.turn()) : view.turn())} pieces under attack
+                  {t(color(i ? otherColor(view.turn()) : view.turn()))}
+                  {t('pieces under attack')}
                 </b>
                 <div class="chips">
                   {#each pieces as row}
                     <button onclick={() => inspect(row.square)}>
-                      {list(view, [row.square])}
+                      {t(list(view, [row.square]))}
                       <ChevronRight size={14} />
                     </button>
-                  {:else}<p>None</p>{/each}
+                  {:else}<p>{t('None')}</p>{/each}
                 </div>
               </div>
             {/each}
-            <small>Check the defenders before capturing. An attacked piece can still be safe.</small>
+            <small>
+              {t('Check the defenders before capturing. An attacked piece can still be safe.')}
+            </small>
           {/if}
         {:else if current}
           <div class="kicker">
@@ -283,21 +294,23 @@
                   ' of ' +
                   suggestions.length}
           </div>
-          <h3>{color(current.color)} · {current.san}</h3>
-          <p>{describeMove(current)}</p>
+          <h3>{t(color(current.color))} · {current.san}</h3>
+          <p>{t(describeMove(current))}</p>
           <div class="idea">
             <Lightbulb size={17} />
             <p>
-              {tab === 'Plan' && !step && explanation
-                ? explanation
-                : tab === 'Your try' && consequence
-                  ? consequence
-                  : meaning(current)}
+              {t(
+                tab === 'Plan' && !step && explanation
+                  ? explanation
+                  : tab === 'Your try' && consequence
+                    ? consequence
+                    : meaning(current)
+              )}
             </p>
           </div>
           <div class="tabs">
-            <button aria-pressed={before} onclick={() => (before = true)}>Before</button>
-            <button aria-pressed={!before} onclick={() => (before = false)}>After</button>
+            <button aria-pressed={before} onclick={() => (before = true)}>{t('Before')}</button>
+            <button aria-pressed={!before} onclick={() => (before = false)}>{t('After')}</button>
           </div>
           {#if tab === 'Plan'}
             <div class="paging">
@@ -309,7 +322,7 @@
                   before = true;
                 }}
               >
-                <ArrowLeft size={15} />Previous
+                <ArrowLeft size={15} />{t('Previous')}
               </button>
               <button
                 class="link"
@@ -319,20 +332,24 @@
                   before = true;
                 }}
               >
-                Next move<ArrowRight size={15} />
+                {t('Next move')}<ArrowRight size={15} />
               </button>
             </div>
           {:else if !game.isGameOver()}
             <button class="link" onclick={() => open('Plan')}>
-              See the plan <ArrowRight size={16} />
+              {t('See the plan')}
+              <ArrowRight size={16} />
             </button>
           {/if}
         {:else}
-          <h3>No continuation available</h3>
-          <p>Use Inspect to check which pieces are attacked and defended.</p>
+          <h3>{t('No continuation available')}</h3>
+          <p>{t('Use Inspect to check which pieces are attacked and defended.')}</p>
         {/if}
       </div>
-      <button class="primary w-full" onclick={close}>Back to board <ArrowRight size={17} /></button>
+      <button class="primary w-full" onclick={close}>
+        {t('Back to board')}
+        <ArrowRight size={17} />
+      </button>
     </div>
   </div>
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import { ChevronDown } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import { key, type Line } from './book';
@@ -31,12 +32,12 @@
       <h3>
         <button aria-expanded={open} onclick={() => toggle(group.title)}>
           <ChevronDown size={18} />
-          <span>{group.title}</span>
+          <span>{t(group.title)}</span>
           {#if group.title !== 'Other variations'}<span class="sequence">
               {example(group.lines[0])}
             </span>{/if}
-          {#if count}<small>{count} completed</small>{/if}
-          <em>{group.lines.length} {group.lines.length === 1 ? 'line' : 'lines'}</em>
+          {#if count}<small>{count} {t('completed')}</small>{/if}
+          <em>{group.lines.length} {t(group.lines.length === 1 ? 'line' : 'lines')}</em>
         </button>
       </h3>
       {#if open}

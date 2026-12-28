@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n.svelte';
   import { onMount } from 'svelte';
   import type { Color } from 'chess.js';
   import { ArrowLeft, ArrowRight, Pause, RotateCcw, GitBranch, CirclePlay } from '@lucide/svelte';
@@ -60,39 +61,43 @@
       play={() => {}}
       onSelection={() => {}}
     />
-    <div class="caption">{describeMove(move)}</div>
+    <div class="caption">{t(describeMove(move))}</div>
   </div>
   <div class="steps">
     <div class="row-title">
-      <span>Stockfish preview</span>
-      {#if replay.change}<strong>{replay.change}</strong>{/if}
+      <span>{t('Stockfish preview')}</span>
+      {#if replay.change}<strong>{t(replay.change)}</strong>{/if}
     </div>
-    <div class="sequence" role="group" aria-label="Replay steps">
+    <div class="sequence" role="group" aria-label={t('Replay steps')}>
       {#each replay.moves as m, i}
         <button aria-pressed={index === i} onclick={() => jump(i)}>
-          <span>{i === 0 ? 'Your move' : i === 1 ? 'Reply' : m.color === 'w' ? 'White' : 'Black'}</span>
+          <span>
+            {t(i === 0 ? 'Your move' : i === 1 ? 'Reply' : m.color === 'w' ? 'White' : 'Black')}
+          </span>
           <b>{m.san}</b>
         </button>
       {/each}
     </div>
     <div class={['note', frame.kind]} aria-live="polite">
       <h3>
-        {index === -1
-          ? replay.book
-            ? 'Lesson move'
-            : 'Stockfish’s choice'
-          : index === 0
-            ? 'Your move'
-            : index === 1
-              ? 'Possible reply'
-              : 'Continuation'} · {move.san}
+        {t(
+          index === -1
+            ? replay.book
+              ? 'Lesson move'
+              : 'Stockfish’s choice'
+            : index === 0
+              ? 'Your move'
+              : index === 1
+                ? 'Possible reply'
+                : 'Continuation'
+        )} · {move.san}
       </h3>
-      <p>{frame.text}</p>
+      <p>{t(frame.text)}</p>
     </div>
     <div class="controls">
       <button
         class="icon"
-        aria-label="Previous step"
+        aria-label={t('Previous step')}
         disabled={index === 0}
         onclick={() => jump(Math.max(index - 1, 0))}
       >
@@ -100,12 +105,14 @@
       </button>
       {#if reply}
         <button class="link" onclick={() => (running ? jump(index) : play())}>
-          {#if running}<Pause size={15} />Pause{:else}<CirclePlay size={17} />Play both moves{/if}
+          {#if running}<Pause size={15} />{t('Pause')}{:else}<CirclePlay size={17} />{t(
+              'Play both moves'
+            )}{/if}
         </button>
       {/if}
       <button
         class="icon"
-        aria-label="Next step"
+        aria-label={t('Next step')}
         disabled={index >= replay.moves.length - 1}
         onclick={() => jump(index + 1)}
       >
@@ -114,16 +121,17 @@
     </div>
     {#if replay.alternative}
       <button class="secondary" aria-pressed={index === -1} onclick={() => jump(index === -1 ? 0 : -1)}>
-        {#if index === -1}<RotateCcw size={16} />Return to {replay.moves[0].san}
-        {:else}<GitBranch size={16} />Compare {replay.book ? 'lesson move' : 'best move'} · {replay
-            .alternative.san}{/if}
+        {#if index === -1}<RotateCcw size={16} />{t('Return to')} {replay.moves[0].san}
+        {:else}<GitBranch size={16} />{t('Compare')}
+          {t(replay.book ? 'lesson move' : 'best move')} · {replay.alternative.san}{/if}
       </button>
     {/if}
     {#if playOut}<button class="primary" onclick={playOut}>
-        Play it out <ArrowRight size={17} />
+        {t('Play it out')}
+        <ArrowRight size={17} />
       </button>{/if}
     <button class={playOut ? 'secondary' : 'primary'} onclick={close}>
-      {closeLabel}
+      {t(closeLabel)}
       <ArrowRight size={17} />
     </button>
   </div>
